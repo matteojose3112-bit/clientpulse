@@ -103,3 +103,10 @@ The frontend MVP milestone remains complete. Deferred customer workflows, predic
 - [x] Confirm the latest recorded CI/dependency automation completed successfully (2026-12-13).
 - [ ] Keep backend persistence, authentication, and shared multi-user data as future scope rather than implying they exist today.
 - [ ] Revisit manual cross-device and assistive-technology QA when a browser test pass is scheduled.
+
+
+## CI security maintenance — 2026-12-20
+
+- [x] Restrict the quality workflow to read-only repository contents permission.
+- [x] Remove CI-side dependency mutation and automatic pushes; keep dependency changes explicit and reviewable.
+- [ ] Confirm the updated workflow completes successfully on the default branch.
