@@ -2,6 +2,14 @@
 
 All notable changes to ClientPulse are documented here.
 
+## [Unreleased] — CI security hardening — 2026-12-20
+
+### Security
+- Reduced the GitHub Actions CI workflow permission from repository-content write to read-only.
+- Removed automatic `npm audit fix` execution and CI-driven lockfile commits/pushes. Dependency changes now remain explicit, reviewable updates.
+- Kept dependency auditing, linting, production builds, and tests as validation-only CI steps.
+
+
 ---
 
 ## [0.6.0] — MVP Closeout & Maintenance Mode
