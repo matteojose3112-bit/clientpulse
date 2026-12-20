@@ -95,3 +95,11 @@ Review date: 2026-11-03
 ## Maintenance review — 2026-11-27
 
 The frontend MVP milestone remains complete. Deferred customer workflows, predictive risk intelligence, backend/API, CRM integrations, automation, and analytics are optional expansion ideas—not unfinished requirements for the current MVP. Manual cross-device, keyboard-only and rendered-contrast checks remain unverified and should not be marked complete without testing.
+
+
+## Maintenance follow-up — 2026-12-20
+
+- [x] Preserve reduced-motion behavior and keep collapsed mobile navigation out of keyboard focus.
+- [x] Confirm the latest recorded CI/dependency automation completed successfully (2026-12-13).
+- [ ] Keep backend persistence, authentication, and shared multi-user data as future scope rather than implying they exist today.
+- [ ] Revisit manual cross-device and assistive-technology QA when a browser test pass is scheduled.
