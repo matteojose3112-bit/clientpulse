@@ -84,3 +84,8 @@ ClientPulse remains a completed, frontend-only MVP in maintenance mode. Customer
 ## Maintenance review — 2026-12-20
 
 The latest recorded CI and dependency-update workflows completed successfully on 2026-12-13. ClientPulse remains a frontend-only customer-success dashboard with illustrative records and browser-local persistence; backend services, authentication, and multi-user synchronization are not part of the current release.
+
+
+## CI security maintenance — 2026-12-20
+
+The quality workflow now runs with read-only repository permissions. CI validates dependencies, lint, build, and tests without rewriting the lockfile or pushing commits to pull-request branches. Dependency updates remain separate, reviewable changes.
