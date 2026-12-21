@@ -89,3 +89,12 @@ The latest recorded CI and dependency-update workflows completed successfully on
 ## CI security maintenance — 2026-12-20
 
 The quality workflow now runs with read-only repository permissions. CI validates dependencies, lint, build, and tests without rewriting the lockfile or pushing commits to pull-request branches. Dependency updates remain separate, reviewable changes.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the React dashboard, customer data model, browser-local persistence validation, risk summary, package scripts, and CI workflow.
+- The current `main` CI run on `91e1072` fails at `npm audit --audit-level=high` before lint, build, and tests execute. The audit reports a critical `cross-spawn` issue, a high-severity `minimatch` issue, and a moderate `semver` issue in the dependency tree.
+- The audit gate was not weakened or bypassed. Dependency remediation remains a separate review task; open Dependabot PRs were not merged and the lockfile was not changed.
+- Source review found customer storage validation and duplicate-ID checks in place. The product remains a single-browser demo using illustrative data, not a live CRM.
+- Manual keyboard, screen-reader, rendered-contrast, and cross-device QA remain outstanding. No application behavior or production data was changed.
