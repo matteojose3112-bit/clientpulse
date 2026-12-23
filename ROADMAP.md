@@ -152,8 +152,17 @@ No hosting provider, database provider, paid resource, HubSpot app, or credentia
 - [x] Add per-user server-side token decryption and access-token refresh.
 - [x] Persist refreshed access/refresh token pairs only as encrypted envelopes.
 - [x] Add authenticated GET handlers for contacts, companies, deals, and connection status.
+- [x] Add a composition factory that wires PostgreSQL storage, OAuth handlers, read service, and documented route map.
 - [x] Validate page size/cursors and disable response caching on CRM endpoints.
 - [x] Return sanitized provider errors without leaking credentials or upstream details.
 - [x] Update direct and transitive dependencies using the reviewed Dependabot update set; retain the npm audit gate.
 - [ ] Verify the latest CI run after the dependency update.
 - [ ] Add distributed refresh locking/compare-and-swap before horizontal scaling.
+
+
+## Integration composition — 2026-12-23
+
+- [x] Add a single factory to compose the HubSpot backend components around a host-provided PostgreSQL-compatible database and real user authenticator.
+- [x] Publish a method/path route map for the host HTTP framework.
+- [x] Test unauthenticated access and required adapter validation.
+- [ ] Mount the route map in the chosen HTTPS backend after its authentication and hosting provider are selected.
