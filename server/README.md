@@ -1,49 +1,53 @@
 # ClientPulse HubSpot server foundation
 
-This folder contains the first server-side integration layer for HubSpot. It is
-intentionally separate from the GitHub Pages frontend.
+This folder contains the server-side integration foundation. It is intentionally
+separate from the GitHub Pages frontend.
 
-## Current implementation
+## Implemented
 
-- `hubspot/client.mjs` provides read-only list methods for contacts, companies,
-  and deals using HubSpot CRM API v3.
-- Access tokens are accepted only by the server-side client factory.
-- Requests use the Authorization header; tokens are never placed in URLs.
-- Results preserve HubSpot record properties and pagination cursors.
-- API errors retain their HTTP status for safe handling by a future route layer.
+- `hubspot/client.mjs`: read-only CRM v3 list methods for contacts, companies,
+  and deals, including pagination and normalized API errors.
+- `hubspot/oauth.mjs`: authorization URL construction, authorization-code
+  exchange, and refresh-token exchange. Credentials are supplied by trusted
+  server-side callers and sent in form-encoded POST bodies.
+- `security/token-vault.mjs`: AES-256-GCM encryption/decryption helpers for
+  secrets before durable server-side storage. The encryption key must be kept
+  separately from the encrypted database values.
+- Node built-in tests cover API requests, OAuth request construction, token
+  refresh, encryption round-trips, tampering, and invalid inputs.
 
 ## Not implemented yet
 
-OAuth authorization, callback handling, token refresh, encrypted token
-persistence, user sessions, API routes, and deployment are not implemented.
-Do not treat this foundation as a deployable integration yet.
+This is not a deployable/live OAuth integration. It does not yet include:
+OAuth callback routes, single-use OAuth state storage, authenticated user
+sessions, CSRF/origin protections, durable token persistence, per-user
+connection ownership, scheduled token refresh, or deployment configuration.
 
 ## Security and deployment requirements
 
-Before enabling a live connection, add:
+Before enabling a live connection:
 
-1. OAuth authorization-code flow with short-lived, single-use state.
-2. Server-side token exchange and refresh; never expose client secrets or
-   access/refresh tokens to the browser.
-3. Encrypted token persistence using a managed database or durable storage.
-   Do not rely on an ephemeral application filesystem for production tokens.
-4. Authenticated application sessions, CSRF/origin protections, and per-user
-   HubSpot connection ownership.
-5. Read-only least-privilege OAuth scopes for the CRM objects actually shown.
-6. Rate-limit handling, safe error responses, request timeouts, and audit logs
-   that never contain credentials or full sensitive CRM payloads.
-7. A production host with HTTPS and a registered OAuth callback URL.
+1. Add short-lived, single-use OAuth state backed by a shared durable store.
+2. Implement callback handling and bind the HubSpot connection to an
+   authenticated application user.
+3. Store encrypted access/refresh tokens in a managed database or durable
+   storage. Keep the encryption key in the host's secret manager, not the DB.
+4. Add authenticated sessions, CSRF/origin protections, and safe disconnect.
+5. Request only read scopes for the CRM objects actually displayed.
+6. Handle rate limits, request timeouts, token refresh races, and safe errors.
+   Never log credentials or full sensitive CRM payloads.
+7. Deploy behind HTTPS with the exact registered OAuth callback URL.
 
 The existing GitHub Pages demo must continue to work without HubSpot
-configuration. The integration should be presented as optional and should not
-alter the demo's illustrative customer health scores.
+configuration. HubSpot records must remain distinct from illustrative customer
+health scores; do not infer ClientPulse health from HubSpot lifecycle stage.
 
 ## Local checks
 
-Run the server-client tests with:
+Run all existing and server-side tests with:
 
 ```sh
-node --test server/hubspot/client.test.mjs
+npm test
 ```
 
-The client uses Node's built-in Fetch API and does not add a runtime dependency.
+The server foundation uses Node built-ins and adds no runtime dependency.
