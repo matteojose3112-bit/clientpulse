@@ -45,7 +45,8 @@ async function postTokenForm(form, fetchImpl) {
   if (
     typeof payload?.access_token !== "string" ||
     typeof payload?.refresh_token !== "string" ||
-    !Number.isFinite(payload?.expires_in)
+    !Number.isSafeInteger(payload?.expires_in) ||
+    payload.expires_in <= 0
   ) {
     throw new Error("HubSpot returned an incomplete token response.");
   }
