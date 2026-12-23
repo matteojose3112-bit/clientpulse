@@ -22,6 +22,7 @@ export function createHubSpotIntegration({
   fetchImpl = globalThis.fetch,
   now = Date.now,
   refreshSkewMs,
+  requestTimeoutMs = 15_000,
 } = {}) {
   if (typeof authenticate !== "function") {
     throw new TypeError("A real application authenticate() adapter is required.");
@@ -37,6 +38,7 @@ export function createHubSpotIntegration({
     tokenStore,
     fetchImpl,
     now,
+    requestTimeoutMs,
   });
 
   const readService = createHubSpotReadService({
@@ -47,6 +49,7 @@ export function createHubSpotIntegration({
     fetchImpl,
     now,
     ...(refreshSkewMs === undefined ? {} : { refreshSkewMs }),
+    requestTimeoutMs,
   });
 
   const reads = createHubSpotReadHandlers({ authenticate, readService });
