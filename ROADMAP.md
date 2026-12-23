@@ -123,3 +123,24 @@ The frontend MVP milestone remains complete. Deferred customer workflows, predic
 
 - [ ] Review and remediate the reported dependency advisories through explicit, compatible dependency updates; keep the high-severity audit gate enabled.
 - [ ] Re-run lint, build, and tests after dependency remediation so those checks execute on the updated default branch.
+
+
+## HubSpot server foundation — 2026-12-23
+
+The frontend MVP remains complete and unchanged. A separate, un-deployed server integration foundation has now been added.
+
+- [x] Add server-side HubSpot OAuth URL and token exchange helpers.
+- [x] Add single-use OAuth callback state handling and per-user ownership checks.
+- [x] Add encrypted token-vault helpers; keep encryption keys outside the database.
+- [x] Add framework-neutral connect, callback, and disconnect handlers.
+- [x] Add PostgreSQL-compatible state and encrypted-token storage adapters.
+- [x] Add a PostgreSQL schema and adapter tests.
+- [x] Document backend configuration and production boundaries.
+- [ ] Choose and configure the real application authentication provider.
+- [ ] Provision/choose a PostgreSQL database and apply the schema.
+- [ ] Choose HTTPS backend hosting and configure secrets.
+- [ ] Create/register the HubSpot developer app and callback URL.
+- [ ] Add token refresh coordination, server-side CRM read endpoints, and safe frontend connection status.
+- [ ] Run end-to-end OAuth tests against a HubSpot developer account before enabling the integration.
+
+No hosting provider, database provider, paid resource, HubSpot app, or credential has been selected or provisioned. Keep the GitHub Pages demo isolated until the production prerequisites are deliberately configured.
