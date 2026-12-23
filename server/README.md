@@ -27,6 +27,34 @@ configuration.
   refresh, callback replay/ownership, encrypted token persistence, origin
   checks, state expiry, cookie signing, tampering, and invalid inputs.
 
+- `storage/postgres-hubspot-store.mjs`: PostgreSQL-compatible durable adapters
+  for single-use OAuth state and per-user encrypted token records. The state
+  adapter consumes a digest with one atomic DELETE ... RETURNING statement.
+- `storage/schema.sql`: minimal PostgreSQL schema for those records; apply it
+  through the migration process of your chosen database provider.
+- Storage adapter tests use a fake query interface and require no database
+  connection or additional runtime dependency.
+
+## PostgreSQL adapter setup
+
+The adapters accept any database client with a `query(sql, values)` method
+compatible with node-postgres. The application is responsible for constructing
+a TLS-secured connection pool, loading secrets from the hosting environment,
+and applying `storage/schema.sql`. No database driver or provider has been
+selected or added.
+
+Wire the adapters into `createHubSpotOAuthHandlers` as
+`stateStore: createPostgresHubSpotStateStore(pool)` and
+`tokenStore: createPostgresHubSpotTokenStore(pool)`. The database must be
+private to the backend; do not expose its connection string to the browser.
+The token adapter stores only the encrypted envelope supplied by the OAuth
+handler. The encryption key must remain separate from the database.
+
+The token adapter's `get(userId)` method returns the encrypted record. A
+trusted server-side service must decrypt it with the token-vault helper and
+refresh expired access tokens before making HubSpot API calls. Do not return
+the decrypted credentials to the frontend.
+
 ## Not a live integration yet
 
 These are tested building blocks, not a deployed or end-to-end OAuth service.
