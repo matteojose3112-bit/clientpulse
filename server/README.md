@@ -57,7 +57,10 @@ selected or added.
 Use `createHubSpotIntegration({ database: pool, authenticate, config })` to
 compose the PostgreSQL adapters, OAuth handlers, read service, and route map.
 The returned route map documents the exact method/path-to-handler wiring for
-the host framework. The `authenticate` adapter must resolve a real, logged-in
+the host framework. The optional `requestTimeoutMs` setting controls the
+outbound HubSpot timeout; map `HUBSPOT_REQUEST_TIMEOUT_MS` from the backend
+environment (default `15000`) and keep it within the validated 1,000–60,000 ms
+range. The `authenticate` adapter must resolve a real, logged-in
 application user on every request. The database must be private to the backend;
 do not expose its connection string to the browser. The token adapter stores
 only the encrypted envelope supplied by the OAuth handler. The encryption key
