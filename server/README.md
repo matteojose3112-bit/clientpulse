@@ -88,7 +88,7 @@ Still required:
 - Distributed refresh-token rotation coordination for multi-instance hosting.
   The current helper serializes refreshes only within one Node process; use a
   distributed lock or database compare-and-swap before scaling horizontally.
-- Rate limits, request timeouts, and operational monitoring.
+- Shared/distributed rate limiting and operational monitoring. Outbound HubSpot\n  CRM and OAuth requests now use abortable timeouts (15 seconds by default,\n  configurable from 1 to 60 seconds); host-level inbound request limits and\n  monitoring still need to be configured.
 - Backend hosting over HTTPS and secret configuration.
 
 Do not use the in-memory state store or process-local persistence in production.
