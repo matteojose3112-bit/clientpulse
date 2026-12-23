@@ -42,7 +42,8 @@ configuration.
   for single-use OAuth state and per-user encrypted token records. The state
   adapter consumes a digest with one atomic DELETE ... RETURNING statement.
 - `storage/schema.sql`: minimal PostgreSQL schema for those records; apply it
-  through the migration process of your chosen database provider.
+  through the migration process of your chosen database provider. An expiry
+  index supports periodic cleanup of expired OAuth-state rows.
 - Storage adapter tests use a fake query interface and require no database
   connection or additional runtime dependency.
 
@@ -57,7 +58,9 @@ selected or added.
 Use `createHubSpotIntegration({ database: pool, authenticate, config })` to
 compose the PostgreSQL adapters, OAuth handlers, read service, and route map.
 The returned route map documents the exact method/path-to-handler wiring for
-the host framework. The optional `requestTimeoutMs` setting controls the
+the host framework. The factory also exposes
+`maintenance.cleanupExpiredOAuthStates()`; schedule it periodically in the
+backend host to delete expired OAuth-state rows using the indexed expiry column. The optional `requestTimeoutMs` setting controls the
 outbound HubSpot timeout; map `HUBSPOT_REQUEST_TIMEOUT_MS` from the backend
 environment (default `15000`) and keep it within the validated 1,000–60,000 ms
 range. The `authenticate` adapter must resolve a real, logged-in
