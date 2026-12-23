@@ -41,6 +41,7 @@ export function createHubSpotOAuthHandlers({
   fetchImpl = globalThis.fetch,
   now = Date.now,
   stateTtlMs = 10 * 60 * 1000,
+  requestTimeoutMs = 15_000,
 } = {}) {
   const clientId = requiredString(config?.clientId, "HubSpot client ID");
   const clientSecret = requiredString(config?.clientSecret, "HubSpot client secret");
@@ -63,6 +64,9 @@ export function createHubSpotOAuthHandlers({
     throw new TypeError("A token store with save() and delete() is required.");
   }
   if (typeof fetchImpl !== "function") throw new TypeError("A Fetch-compatible implementation is required.");
+  if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1_000 || requestTimeoutMs > 60_000) {
+    throw new RangeError("Request timeout must be between 1 second and 60 seconds.");
+  }
   if (!Number.isInteger(stateTtlMs) || stateTtlMs < 1_000 || stateTtlMs > 30 * 60 * 1000) {
     throw new RangeError("OAuth state TTL must be between 1 second and 30 minutes.");
   }
@@ -119,7 +123,7 @@ export function createHubSpotOAuthHandlers({
 
       try {
         const tokens = await exchangeHubSpotAuthorizationCode({
-          code, clientId, clientSecret, redirectUri, fetchImpl,
+          code, clientId, clientSecret, redirectUri, fetchImpl, requestTimeoutMs,
         });
         const encryptedTokens = encryptSecret(JSON.stringify({
           accessToken: tokens.accessToken,
