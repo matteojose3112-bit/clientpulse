@@ -56,3 +56,16 @@ test("requires a PostgreSQL-compatible query adapter", () => {
     /database query adapter/,
   );
 });
+
+
+test("validates the shared outbound request timeout during composition", () => {
+  assert.throws(
+    () => createHubSpotIntegration({
+      database: { query() {} },
+      authenticate: async () => ({ userId: "user-1" }),
+      config,
+      requestTimeoutMs: 0,
+    }),
+    /between 1 second and 60 seconds/,
+  );
+});
