@@ -7,10 +7,11 @@ configuration.
 ## Implemented
 
 - `hubspot/client.mjs`: read-only CRM v3 list methods for contacts, companies,
-  and deals, including pagination and normalized API errors.
+  and deals, including pagination, normalized API errors, and a configurable outbound request timeout (15 seconds by default).
 - `hubspot/oauth.mjs`: authorization URL construction, authorization-code
   exchange, and refresh-token exchange. Credentials are supplied by trusted
-  server-side callers and sent in form-encoded POST bodies.
+  server-side callers and sent in form-encoded POST bodies with bounded request
+  timeouts.
 - `hubspot/routes.mjs`: framework-neutral connect, callback, and disconnect
   handlers. They require an injected real-user authenticator, atomic durable
   OAuth-state storage, and encrypted token storage; callback state is bound to
@@ -88,7 +89,10 @@ Still required:
 - Distributed refresh-token rotation coordination for multi-instance hosting.
   The current helper serializes refreshes only within one Node process; use a
   distributed lock or database compare-and-swap before scaling horizontally.
-- Shared/distributed rate limiting and operational monitoring. Outbound HubSpot\n  CRM and OAuth requests now use abortable timeouts (15 seconds by default,\n  configurable from 1 to 60 seconds); host-level inbound request limits and\n  monitoring still need to be configured.
+- Shared/distributed rate limiting and operational monitoring. Outbound HubSpot
+  CRM and OAuth requests now use abortable timeouts (15 seconds by default,
+  configurable from 1 to 60 seconds); host-level inbound request limits and
+  monitoring still need to be configured.
 - Backend hosting over HTTPS and secret configuration.
 
 Do not use the in-memory state store or process-local persistence in production.
