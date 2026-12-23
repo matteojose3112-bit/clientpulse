@@ -118,21 +118,21 @@ export function createHubSpotReadService({
     }
   }
 
-  async function withClient(userId, operation) {
+  async function withClient(userId, operation, options) {
     const { tokens } = await loadTokens(userId);
     const client = createHubSpotClient({ accessToken: tokens.accessToken, fetchImpl });
-    return client[operation]();
+    return client[operation](options);
   }
 
   return Object.freeze({
     listContacts(userId, options) {
-      return withClient(userId, "listContacts").then((page) => page);
+      return withClient(userId, "listContacts", options);
     },
     listCompanies(userId, options) {
-      return withClient(userId, "listCompanies").then((page) => page);
+      return withClient(userId, "listCompanies", options);
     },
     listDeals(userId, options) {
-      return withClient(userId, "listDeals").then((page) => page);
+      return withClient(userId, "listDeals", options);
     },
     // Expose refresh/load for health checks without exposing token material.
     async connectionStatus(userId) {
