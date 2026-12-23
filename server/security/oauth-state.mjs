@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 const DEFAULT_TTL_MS = 10 * 60 * 1000;
 
@@ -9,14 +9,15 @@ const DEFAULT_TTL_MS = 10 * 60 * 1000;
 export function createMemoryOAuthStateStore({ now = Date.now, ttlMs = DEFAULT_TTL_MS } = {}) {
   const entries = new Map();
   return Object.freeze({
-    async put(digest, expiresAt) {
+    async put(digest, value) {
       if (typeof digest !== "string" || digest.trim() === "") {
         throw new TypeError("OAuth state digest is required.");
       }
+      const expiresAt = typeof value === "number" ? value : value?.expiresAt;
       if (!Number.isSafeInteger(expiresAt) || expiresAt <= 0) {
         throw new TypeError("OAuth state expiry must be a positive safe integer.");
       }
-      entries.set(digest, expiresAt);
+      entries.set(digest, value);
     },
     async consume(digest) {
       if (typeof digest !== "string" || digest.trim() === "") return null;
@@ -51,7 +52,8 @@ export function createOAuthStateManager({ store, now = Date.now, ttlMs = DEFAULT
     async consume(state) {
       if (typeof state !== "string" || state.length < 32) return false;
       const digest = createHash("sha256").update(state).digest("hex");
-      const storedExpiry = await store.consume(digest);
+      const stored = await store.consume(digest);
+      const storedExpiry = typeof stored === "number" ? stored : stored?.expiresAt;
       return Number.isFinite(storedExpiry) && storedExpiry > now();
     },
   });
