@@ -91,3 +91,16 @@ test("storage adapters reject unsafe or incomplete inputs", async () => {
   await assert.rejects(tokenStore.save("user", { encryptedTokens: "plain", expiresAt: 0 }), /expiry/);
   await assert.rejects(tokenStore.save("user", { encryptedTokens: "", expiresAt: 1000 }), /Encrypted/);
 });
+
+
+test("OAuth state store cleans up expired rows using the indexed expiry column", async () => {
+  const database = fakeDatabase((sql) => {
+    assert.match(sql, /DELETE FROM clientpulse_hubspot_oauth_states/);
+    assert.match(sql, /WHERE expires_at_ms <= \$1/);
+    return { rowCount: 3, rows: [] };
+  });
+  const store = createPostgresHubSpotStateStore(database);
+  assert.equal(await store.deleteExpired(1900000000000), 3);
+  assert.deepEqual(database.calls[0].values, [1900000000000]);
+  await assert.rejects(store.deleteExpired(0), /positive safe integer/);
+});
