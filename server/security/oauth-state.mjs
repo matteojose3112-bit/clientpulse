@@ -1,4 +1,4 @@
-import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 
 const DEFAULT_TTL_MS = 10 * 60 * 1000;
 
@@ -19,7 +19,6 @@ export function createMemoryOAuthStateStore({ now = Date.now, ttlMs = DEFAULT_TT
       if (typeof state !== "string" || state.length < 32) return false;
       const digest = createHash("sha256").update(state).digest("hex");
       const expiresAt = entries.get(digest);
-      // Delete before returning so a state cannot be replayed.
       entries.delete(digest);
       return Number.isFinite(expiresAt) && expiresAt > now();
     },
