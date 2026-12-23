@@ -140,7 +140,20 @@ The frontend MVP remains complete and unchanged. A separate, un-deployed server 
 - [ ] Provision/choose a PostgreSQL database and apply the schema.
 - [ ] Choose HTTPS backend hosting and configure secrets.
 - [ ] Create/register the HubSpot developer app and callback URL.
-- [ ] Add token refresh coordination, server-side CRM read endpoints, and safe frontend connection status.
+- [x] Add server-side access-token refresh, authenticated CRM read endpoints, and safe connection-status metadata.
+- [ ] Add distributed refresh coordination before running multiple backend instances.
 - [ ] Run end-to-end OAuth tests against a HubSpot developer account before enabling the integration.
 
 No hosting provider, database provider, paid resource, HubSpot app, or credential has been selected or provisioned. Keep the GitHub Pages demo isolated until the production prerequisites are deliberately configured.
+
+
+## HubSpot read service and dependency remediation — 2026-12-23
+
+- [x] Add per-user server-side token decryption and access-token refresh.
+- [x] Persist refreshed access/refresh token pairs only as encrypted envelopes.
+- [x] Add authenticated GET handlers for contacts, companies, deals, and connection status.
+- [x] Validate page size/cursors and disable response caching on CRM endpoints.
+- [x] Return sanitized provider errors without leaking credentials or upstream details.
+- [x] Update direct and transitive dependencies using the reviewed Dependabot update set; retain the npm audit gate.
+- [ ] Verify the latest CI run after the dependency update.
+- [ ] Add distributed refresh locking/compare-and-swap before horizontal scaling.
