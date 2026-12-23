@@ -102,7 +102,7 @@ test("applies a bounded abort signal to OAuth token requests", async () => {
   });
   assert.ok(signal instanceof AbortSignal);
   assert.equal(signal.aborted, false);
-  await assert.rejects(
+  assert.throws(
     () => refreshHubSpotAccessToken({
       refreshToken: "refresh", clientId: "client", clientSecret: "secret",
       requestTimeoutMs: 61_000,
