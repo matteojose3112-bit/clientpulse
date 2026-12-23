@@ -178,3 +178,11 @@ No hosting provider, database provider, paid resource, HubSpot app, or credentia
 - [ ] Add distributed token-refresh coordination before running multiple backend instances.
 
 The provider timeout protects backend workers from indefinitely stalled outbound calls. It is not a substitute for host-level request limits, rate limiting, or monitoring.
+
+
+## OAuth state storage maintenance — 2026-12-23
+
+- [x] Add an indexed expiry cleanup operation for expired OAuth state rows.
+- [x] Expose cleanup through the integration factory for scheduled backend maintenance.
+- [x] Test deletion criteria, cleanup counts, and invalid cleanup timestamps.
+- [ ] Configure a scheduled invocation in the selected backend host.
