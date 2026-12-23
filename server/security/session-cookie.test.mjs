@@ -19,7 +19,10 @@ test("issues an HttpOnly, SameSite cookie and verifies its signed session", () =
 test("rejects tampering, expired cookies, and missing cookies", () => {
   const sessions = createSessionCookie({ secret: SECRET, secure: false, maxAgeSeconds: 60 });
   const cookie = sessions.issue({ sessionId: "b".repeat(40), now: 1_000_000 });
-  assert.equal(sessions.verify(cookie.replace(/.$/, "x")), null);
+  const [name, value] = cookie.split(";")[0].split("=");
+  const [payload, signature] = value.split(".");
+  const tampered = `${name}=${payload}.${signature.slice(0, -1)}x`;
+  assert.equal(sessions.verify(tampered), null);
   assert.equal(sessions.verify(cookie, { now: 1_061_000 }), null);
   assert.equal(sessions.verify("other=value"), null);
 });
