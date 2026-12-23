@@ -12,7 +12,7 @@ ClientPulse is a deployed, frontend-only MVP. It demonstrates an account portfol
 
 **Live application:** https://matteojose3112-bit.github.io/clientpulse/
 
-The deployed MVP is intentionally limited to a single browser experience with sample data. It is not a production CRM or a multi-user customer-success system. The repository now also contains an isolated, server-side HubSpot OAuth foundation; it is not deployed or connected to the live frontend.
+The deployed MVP is intentionally limited to a single browser experience with sample data. It is not a production CRM or a multi-user customer-success system. The repository now also contains an isolated, server-side HubSpot OAuth and read-only CRM foundation with encrypted token storage, authenticated route handlers, and bounded outbound request timeouts; it is not deployed or connected to the live frontend.
 
 ## Current Features
 
@@ -103,3 +103,11 @@ The quality workflow now runs with read-only repository permissions. CI validate
 ## HubSpot integration groundwork — 2026-12-23
 
 The repository includes a separate server-side HubSpot integration foundation: OAuth handlers, encrypted token handling, PostgreSQL-compatible storage adapters, a schema, and automated tests. These components are not deployed and do not change the GitHub Pages demo. A production integration still requires a real application authentication provider, a configured PostgreSQL database, HTTPS backend hosting, HubSpot app credentials and redirect registration, and production deployment/configuration. See [server documentation](server/README.md). No live credentials or paid infrastructure are included in the repository.
+
+
+## HubSpot request hardening — 2026-12-23
+
+- Added abortable timeouts to outbound HubSpot CRM requests, OAuth authorization-code exchange, and access-token refresh.
+- The default timeout is 15 seconds; trusted server configuration can set a value from 1 to 60 seconds.
+- Added automated coverage for timeout signals and invalid timeout configuration.
+- Updated server setup documentation. This does not deploy the backend or connect the GitHub Pages frontend.
