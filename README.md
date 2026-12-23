@@ -111,3 +111,10 @@ The repository includes a separate server-side HubSpot integration foundation: O
 - The default timeout is 15 seconds; trusted server configuration can set a value from 1 to 60 seconds.
 - Added automated coverage for timeout signals and invalid timeout configuration.
 - Updated server setup documentation. This does not deploy the backend or connect the GitHub Pages frontend.
+
+
+## OAuth state maintenance — 2026-12-23
+
+- Added a PostgreSQL cleanup operation for expired, single-use HubSpot OAuth state records.
+- Exposed it as `integration.maintenance.cleanupExpiredOAuthStates()` for a backend scheduler.
+- The cleanup uses the existing expiry index and does not affect token records or active, unexpired state.
