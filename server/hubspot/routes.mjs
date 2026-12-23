@@ -49,6 +49,8 @@ export function createHubSpotOAuthHandlers({
   const encryptionKey = requiredString(config?.tokenEncryptionKey, "Token encryption key");
   const successRedirect = requiredString(config?.successRedirect, "Success redirect");
   const failureRedirect = requiredString(config?.failureRedirect, "Failure redirect");
+  const appOrigin = new URL(requiredString(config?.appOrigin, "Application origin")).origin;
+  const callbackUrl = new URL(redirectUri);
   // Fixed configured destinations only; never accept a redirect target from a request.
   new URL(successRedirect);
   new URL(failureRedirect);
@@ -73,6 +75,7 @@ export function createHubSpotOAuthHandlers({
 
   return Object.freeze({
     async connect(request) {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
       const userId = await getUser(request);
       if (!userId) return json({ error: "Authentication required." }, 401);
 
@@ -87,18 +90,17 @@ export function createHubSpotOAuthHandlers({
     },
 
     async callback(request) {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      const requestUrl = new URL(request.url);
+      if (requestUrl.origin !== callbackUrl.origin || requestUrl.pathname !== callbackUrl.pathname) {
+        return json({ error: "Invalid callback URL." }, 400);
+      }
       const userId = await getUser(request);
       if (!userId) return json({ error: "Authentication required." }, 401);
 
-      const url = new URL(request.url);
-      if (url.searchParams.has("error")) {
-        return safeRedirect(failureRedirect, "error");
-      }
+      const url = requestUrl;
       const state = url.searchParams.get("state");
-      const code = url.searchParams.get("code");
-      if (!state || !code || code.length > 4096) {
-        return safeRedirect(failureRedirect, "error");
-      }
+      if (!state) return safeRedirect(failureRedirect, "error");
 
       const digest = createHash("sha256").update(state).digest("hex");
       // Atomic consume before token exchange prevents replay, including on failure.
@@ -111,6 +113,9 @@ export function createHubSpotOAuthHandlers({
       ) {
         return safeRedirect(failureRedirect, "error");
       }
+      if (url.searchParams.has("error")) return safeRedirect(failureRedirect, "error");
+      const code = url.searchParams.get("code");
+      if (!code || code.length > 4096) return safeRedirect(failureRedirect, "error");
 
       try {
         const tokens = await exchangeHubSpotAuthorizationCode({
@@ -135,6 +140,8 @@ export function createHubSpotOAuthHandlers({
     },
 
     async disconnect(request) {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      if (request.headers.get("Origin") !== appOrigin) return json({ error: "Invalid request origin." }, 403);
       const userId = await getUser(request);
       if (!userId) return json({ error: "Authentication required." }, 401);
       await tokenStore.delete(userId);
