@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHubSpotReadService } from "./read-service.mjs";
+import { encryptSecret, decryptSecret } from "../security/token-vault.mjs";
+
+const KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+const initial = { accessToken: "old-access", refreshToken: "old-refresh", tokenType: "bearer", scope: "crm.objects.contacts.read" };
+
+function setup({ expiresAt = 2_000_000, refreshResponse } = {}) {
+  const records = new Map([["user-1", {
+    encryptedTokens: encryptSecret(JSON.stringify(initial), KEY),
+    expiresAt,
+    scopes: initial.scope,
+  }]]);
+  const requests = [];
+  const tokenStore = {
+    async get(id) { return records.get(id) ?? null; },
+    async save(id, record) { records.set(id, record); },
+  };
+  const fetchImpl = async (url, options) => {
+    requests.push({ url, options });
+    if (String(url).includes("/oauth/v3/token")) {
+      return { ok: true, json: async () => refreshResponse ?? {
+        access_token: "new-access", refresh_token: "new-refresh",
+        expires_in: 1800, token_type: "bearer", scope: initial.scope,
+      } };
+    }
+    return { ok: true, json: async () => ({ results: [{ id: "contact-1", properties: { email: "demo@example.test" } }] }) };
+  };
+  const service = createHubSpotReadService({
+    tokenStore, clientId: "client-id", clientSecret: "client-secret",
+    tokenEncryptionKey: KEY, fetchImpl, now: () => 1_000_000,
+  });
+  return { service, records, requests };
+}
+
+test("uses the existing access token and returns CRM page data", async () => {
+  const { service, requests } = setup();
+  const page = await service.listContacts("user-1", { limit: 10 });
+  assert.equal(page.results[0].id, "contact-1");
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].options.headers.Authorization, "Bearer old-access");
+});
+
+test("refreshes expired tokens server-side and stores only encrypted replacement", async () => {
+  const { service, records, requests } = setup({ expiresAt: 900_000 });
+  await service.listContacts("user-1");
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].url, "https://api.hubapi.com/oauth/v3/token");
+  assert.match(requests[0].options.body, /grant_type=refresh_token/);
+  const stored = records.get("user-1");
+  assert.notEqual(stored.encryptedTokens.includes("new-access"), true);
+  const decrypted = JSON.parse(decryptSecret(stored.encryptedTokens, KEY));
+  assert.equal(decrypted.accessToken, "new-access");
+  assert.equal(decrypted.refreshToken, "new-refresh");
+});
+
+test("does not disclose tokens for an unconnected user", async () => {
+  const { service } = setup();
+  await assert.rejects(service.listContacts("user-2"), { code: "HUBSPOT_NOT_CONNECTED" });
+  assert.deepEqual(await service.connectionStatus("user-2"), { connected: false });
+});
+
+test("connection status never returns token material", async () => {
+  const { service } = setup();
+  const status = await service.connectionStatus("user-1");
+  assert.deepEqual(status, { connected: true, expiresAt: 2_000_000, scopes: initial.scope });
+  assert.equal(JSON.stringify(status).includes("old-access"), false);
+});
