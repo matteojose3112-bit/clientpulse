@@ -79,7 +79,7 @@ test("callback consumes state, encrypts tokens, and never returns credentials", 
   assert.equal(response.headers.get("Location").includes("private-access"), false);
 });
 
-test("callback rejects replay, expired state, and a different logged-in user", async () => {
+test("callback rejects replay and a different logged-in user", async () => {
   const { handlers } = setup();
   const start = await handlers.connect(new Request("https://api.example.test/connect"));
   const state = new URL(start.headers.get("Location")).searchParams.get("state");
