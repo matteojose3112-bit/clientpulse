@@ -57,6 +57,9 @@ export function createHubSpotIntegration({
   return Object.freeze({
     oauth,
     reads,
+    maintenance: Object.freeze({
+      cleanupExpiredOAuthStates: () => stateStore.deleteExpired(now()),
+    }),
     // Mount these handlers in the host framework at the documented paths.
     routes: Object.freeze({
       "GET /api/hubspot/connect": oauth.connect,
