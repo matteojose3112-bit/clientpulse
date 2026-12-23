@@ -182,3 +182,20 @@ The next development stage will focus on deeper customer-success workflow and ri
 - The audit gate was not weakened or bypassed. Dependency remediation remains a separate review task; open Dependabot PRs were not merged and the lockfile was not changed.
 - Source review found customer storage validation and duplicate-ID checks in place. The product remains a single-browser demo using illustrative data, not a live CRM.
 - Manual keyboard, screen-reader, rendered-contrast, and cross-device QA remain outstanding. No application behavior or production data was changed.
+
+
+## 2026-12-23 — HubSpot server foundation
+
+### Added
+- Added framework-neutral HubSpot OAuth connect, callback, and disconnect handlers.
+- Added AES-256-GCM token encryption and PostgreSQL-compatible durable state/token storage adapters.
+- Added a PostgreSQL schema and storage adapter tests.
+- Included all server tests in the project test command.
+
+### Improved
+- Clarified the distinction between the deployed frontend-only demo and the un-deployed server integration groundwork.
+- Fixed the development in-memory OAuth state adapter to implement the same digest/expiry contract as the durable store.
+
+### Not included
+- No real user authentication provider, live database, backend hosting, HubSpot developer app, or credentials have been configured.
+- The GitHub Pages frontend remains unchanged and does not connect to HubSpot.
