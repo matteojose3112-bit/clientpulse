@@ -199,3 +199,21 @@ The next development stage will focus on deeper customer-success workflow and ri
 ### Not included
 - No real user authentication provider, live database, backend hosting, HubSpot developer app, or credentials have been configured.
 - The GitHub Pages frontend remains unchanged and does not connect to HubSpot.
+
+
+## 2026-12-23 — HubSpot CRM read service and dependency updates
+
+### Added
+- Added a per-user HubSpot read service that decrypts stored credentials server-side and refreshes expired access tokens.
+- Added authenticated, read-only endpoints for contacts, companies, deals, and connection status.
+- Added pagination validation, no-store response headers, and sanitized error responses.
+- Added tests for token refresh/persistence, user isolation, authenticated routes, pagination, and safe connection metadata.
+
+### Improved
+- Fixed the in-memory OAuth state adapter's random-state generation and aligned its expiry handling with the durable-store contract.
+- Reject incomplete or non-positive HubSpot token lifetimes.
+- Updated the reviewed dependency set and lockfile to remediate the audited cross-spawn, minimatch, and semver versions without weakening the audit gate.
+
+### Still pending
+- No live authentication provider, database, backend deployment, HubSpot app, or credentials have been configured.
+- Multi-instance token-refresh coordination and end-to-end tests with a HubSpot developer account remain pending.
