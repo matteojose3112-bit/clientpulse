@@ -39,6 +39,18 @@ export function createPostgresHubSpotStateStore(database) {
       );
     },
 
+    async deleteExpired(nowMs = Date.now()) {
+      if (!Number.isSafeInteger(nowMs) || nowMs <= 0) {
+        throw new TypeError("OAuth state cleanup time must be a positive safe integer.");
+      }
+      const result = await database.query(
+        `DELETE FROM clientpulse_hubspot_oauth_states
+         WHERE expires_at_ms <= $1`,
+        [nowMs],
+      );
+      return Number(result?.rowCount ?? 0);
+    },
+
     async consume(digest) {
       const stateDigest = requiredString(digest, "OAuth state digest");
       // DELETE ... RETURNING is atomic: concurrent callbacks cannot both consume it.
