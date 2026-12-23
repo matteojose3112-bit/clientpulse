@@ -217,3 +217,14 @@ The next development stage will focus on deeper customer-success workflow and ri
 ### Still pending
 - No live authentication provider, database, backend deployment, HubSpot app, or credentials have been configured.
 - Multi-instance token-refresh coordination and end-to-end tests with a HubSpot developer account remain pending.
+
+
+## 2026-12-23 — HubSpot integration composition
+
+### Added
+- Added a composition factory that wires PostgreSQL-compatible state/token storage, OAuth handlers, token refresh/read service, and authenticated CRM routes.
+- Added a documented route map for connect, callback, disconnect, status, contacts, companies, and deals.
+- Added tests for composition, required adapters, and rejection of unauthenticated access.
+
+### Still pending
+- The host application must provide its real authentication adapter, database pool, HTTPS server, and environment secrets.
