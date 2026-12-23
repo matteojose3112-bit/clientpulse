@@ -115,7 +115,7 @@ The frontend MVP milestone remains complete. Deferred customer workflows, predic
 ## Maintenance review — 2026-12-21
 
 - Reviewed the React dashboard, customer data model, browser-local persistence validation, risk summary, package scripts, and CI workflow.
-- The current `main` CI run on `91e1072` fails at `npm audit --audit-level=high` before lint, build, and tests execute. The audit reports a critical `cross-spawn` issue, a high-severity `minimatch` issue, and a moderate `semver` issue in the dependency tree.
+- At that review, the `main` CI run on `91e1072` failed at `npm audit --audit-level=high` before lint, build, and tests executed. The audit reports a critical `cross-spawn` issue, a high-severity `minimatch` issue, and a moderate `semver` issue in the dependency tree.
 - The audit gate was not weakened or bypassed. Dependency remediation remains a separate review task; open Dependabot PRs were not merged and the lockfile was not changed.
 - Source review found customer storage validation and duplicate-ID checks in place. The product remains a single-browser demo using illustrative data, not a live CRM.
 - Manual keyboard, screen-reader, rendered-contrast, and cross-device QA remain outstanding. No application behavior or production data was changed.
@@ -156,7 +156,7 @@ No hosting provider, database provider, paid resource, HubSpot app, or credentia
 - [x] Validate page size/cursors and disable response caching on CRM endpoints.
 - [x] Return sanitized provider errors without leaking credentials or upstream details.
 - [x] Update direct and transitive dependencies using the reviewed Dependabot update set; retain the npm audit gate.
-- [ ] Verify the latest CI run after the dependency update.
+- [x] Verify the updated CI after dependency remediation; lint, build, tests, and the high-severity audit gate passed.
 - [ ] Add distributed refresh locking/compare-and-swap before horizontal scaling.
 
 
