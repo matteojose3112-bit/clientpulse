@@ -113,3 +113,14 @@ test("disconnect requires authentication and deletes only the current user's tok
   assert.equal(response.status, 204);
   assert.equal(tokens.has("user-1"), false);
 });
+
+test("disconnect rejects cross-origin requests without deleting the connection", async () => {
+  const { handlers, tokens } = setup();
+  tokens.set("user-1", { encryptedTokens: "ciphertext" });
+  const response = await handlers.disconnect(new Request("https://api.example.test/disconnect", {
+    method: "POST",
+    headers: { Origin: "https://untrusted.example.test" },
+  }));
+  assert.equal(response.status, 403);
+  assert.equal(tokens.has("user-1"), true);
+});
