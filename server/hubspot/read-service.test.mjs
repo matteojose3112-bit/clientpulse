@@ -67,3 +67,17 @@ test("connection status never returns token material", async () => {
   assert.deepEqual(status, { connected: true, expiresAt: 2_000_000, scopes: initial.scope });
   assert.equal(JSON.stringify(status).includes("old-access"), false);
 });
+
+
+test("coalesces concurrent refreshes within one backend instance", async () => {
+  const { service, requests } = setup({ expiresAt: 900_000 });
+  await Promise.all([
+    service.listContacts("user-1"),
+    service.listDeals("user-1"),
+    service.listCompanies("user-1"),
+  ]);
+  const refreshCalls = requests.filter((request) => String(request.url).includes("/oauth/v3/token"));
+  const crmCalls = requests.filter((request) => String(request.url).includes("/crm/v3/objects/"));
+  assert.equal(refreshCalls.length, 1);
+  assert.equal(crmCalls.length, 3);
+});
