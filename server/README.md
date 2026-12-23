@@ -1,5 +1,7 @@
 # ClientPulse HubSpot server foundation
 
+For the complete production handoff sequence, see the [backend deployment checklist](DEPLOYMENT.md). The root [security policy](../SECURITY.md) explains secret handling and vulnerability reporting.
+
 This folder contains the server-side integration foundation. It is intentionally
 separate from the GitHub Pages frontend, which continues to run without backend
 configuration.
