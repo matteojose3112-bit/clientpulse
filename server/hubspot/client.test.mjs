@@ -89,3 +89,23 @@ test("normalizes HubSpot API errors without swallowing the status", async () => 
       error.message === "Invalid access token",
   );
 });
+
+
+test("applies a bounded abort signal to outbound CRM requests", async () => {
+  let signal;
+  const client = createHubSpotClient({
+    accessToken: "token",
+    requestTimeoutMs: 5_000,
+    fetchImpl: async (_url, options) => {
+      signal = options.signal;
+      return { ok: true, json: async () => ({ results: [] }) };
+    },
+  });
+  await client.listContacts();
+  assert.ok(signal instanceof AbortSignal);
+  assert.equal(signal.aborted, false);
+  assert.throws(
+    () => createHubSpotClient({ accessToken: "token", requestTimeoutMs: 0 }),
+    /between 1 second and 60 seconds/,
+  );
+});
