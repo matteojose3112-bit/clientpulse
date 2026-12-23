@@ -69,3 +69,22 @@ test("validates the shared outbound request timeout during composition", () => {
     /between 1 second and 60 seconds/,
   );
 });
+
+
+test("exposes an expired OAuth-state cleanup task for scheduled maintenance", async () => {
+  let query;
+  const integration = createHubSpotIntegration({
+    database: {
+      async query(sql, values) {
+        query = { sql, values };
+        return { rowCount: 2, rows: [] };
+      },
+    },
+    authenticate: async () => ({ userId: "user-1" }),
+    config,
+    now: () => 1_900_000_000_000,
+  });
+  assert.equal(await integration.maintenance.cleanupExpiredOAuthStates(), 2);
+  assert.match(query.sql, /DELETE FROM clientpulse_hubspot_oauth_states/);
+  assert.deepEqual(query.values, [1_900_000_000_000]);
+});
