@@ -1,3 +1,16 @@
+## [Unreleased] — HubSpot provider request hardening — 2026-12-23
+
+### Added
+- Abortable timeouts for HubSpot CRM API requests, OAuth authorization-code exchange, and refresh-token exchange.
+- A shared integration setting for outbound provider request timeouts, defaulting to 15 seconds and validating a 1–60-second range.
+- Automated tests for timeout signals and invalid timeout configuration.
+
+### Security and reliability
+- Prevent outbound HubSpot calls from waiting indefinitely when the provider stalls.
+- Kept inbound rate limiting, operational monitoring, and distributed refresh coordination as deployment requirements.
+
+---
+
 # Changelog
 
 All notable changes to ClientPulse are documented here.
