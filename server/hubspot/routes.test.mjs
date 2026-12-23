@@ -83,7 +83,7 @@ test("callback rejects replay, expired state, and a different logged-in user", a
   const { handlers } = setup();
   const start = await handlers.connect(new Request("https://api.example.test/connect"));
   const state = new URL(start.headers.get("Location")).searchParams.get("state");
-  const callback = new Request(`https://api.example.test/callback?code=code&state=${state}`);
+  const callback = new Request(`https://api.example.test/auth/hubspot/callback?code=code&state=${state}`);
   assert.equal((await handlers.callback(callback)).status, 303);
   assert.equal(new URL((await handlers.callback(callback)).headers.get("Location")).searchParams.get("hubspot"), "error");
 
@@ -101,7 +101,7 @@ test("callback rejects replay, expired state, and a different logged-in user", a
     now: () => 50_000,
   });
   const rejected = await originalUserCallback.callback(new Request(
-    `https://api.example.test/callback?code=code&state=${otherState}`,
+    `https://api.example.test/auth/hubspot/callback?code=code&state=${otherState}`,
   ));
   assert.equal(new URL(rejected.headers.get("Location")).searchParams.get("hubspot"), "error");
 });
