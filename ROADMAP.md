@@ -166,3 +166,15 @@ No hosting provider, database provider, paid resource, HubSpot app, or credentia
 - [x] Publish a method/path route map for the host HTTP framework.
 - [x] Test unauthenticated access and required adapter validation.
 - [ ] Mount the route map in the chosen HTTPS backend after its authentication and hosting provider are selected.
+
+
+## HubSpot provider request hardening — 2026-12-23
+
+- [x] Apply abortable timeouts to outbound CRM API requests.
+- [x] Apply the same timeout policy to OAuth code exchange and refresh-token exchange.
+- [x] Expose a shared timeout setting in the integration composition factory (15-second default; 1–60-second validated range).
+- [x] Add tests for timeout signals and invalid configuration.
+- [ ] Configure inbound request limits, shared rate limiting, and operational monitoring in the selected backend host.
+- [ ] Add distributed token-refresh coordination before running multiple backend instances.
+
+The provider timeout protects backend workers from indefinitely stalled outbound calls. It is not a substitute for host-level request limits, rate limiting, or monitoring.
