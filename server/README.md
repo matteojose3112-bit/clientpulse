@@ -1,0 +1,59 @@
+# ClientPulse HubSpot server foundation
+
+This folder contains the server-side integration foundation. It is intentionally
+separate from the GitHub Pages frontend, which continues to run without backend
+configuration.
+
+## Implemented
+
+- `hubspot/client.mjs`: read-only CRM v3 list methods for contacts, companies,
+  and deals, including pagination and normalized API errors.
+- `hubspot/oauth.mjs`: authorization URL construction, authorization-code
+  exchange, and refresh-token exchange. Credentials are supplied by trusted
+  server-side callers and sent in form-encoded POST bodies.
+- `security/token-vault.mjs`: AES-256-GCM encryption/decryption helpers for
+  secrets before durable server-side storage. Keep the encryption key outside
+  the database.
+- `security/oauth-state.mjs`: random, short-lived, single-use OAuth state.
+  The included in-memory adapter is development-only; production must inject a
+  shared store with an atomic consume operation.
+- `security/session-cookie.mjs`: signed opaque session-cookie helpers with
+  HttpOnly, SameSite=Lax, expiry, and Secure-by-default attributes.
+- Node built-in tests cover API requests, OAuth request construction, token
+  refresh, encryption, state expiry/replay, cookie signing, tampering, and
+  invalid inputs.
+
+## Not a live integration yet
+
+These are tested building blocks, not a deployed or end-to-end OAuth service.
+Still required:
+
+- HTTP connect/callback/disconnect routes and exact registered redirect URI.
+- A real application login system. A signed cookie alone does not identify or
+  authenticate a person; bind each server-side session to an authenticated user.
+- Durable shared session, OAuth state, and encrypted token storage.
+- CSRF and origin checks on state-changing endpoints.
+- Per-user HubSpot connection ownership and safe disconnect.
+- Refresh-token rotation/race handling, rate limits, request timeouts, and safe
+  error responses.
+- Backend hosting over HTTPS and secret configuration.
+
+Do not use the in-memory state store or process-local persistence in production.
+Do not expose access tokens, refresh tokens, client secrets, or encryption keys
+to browser code, frontend `VITE_*` variables, logs, or API responses.
+
+## Data boundaries
+
+Request only the read scopes for CRM objects actually displayed. HubSpot
+records must remain distinct from ClientPulse's illustrative sample data.
+Never infer ClientPulse customer health scores from HubSpot lifecycle stage.
+
+## Local checks
+
+Run all existing and server-side tests with:
+
+```sh
+npm test
+```
+
+The server foundation uses Node built-ins and adds no runtime dependency.
