@@ -30,7 +30,7 @@ The deployed MVP is intentionally limited to a single browser experience with sa
 - Responsive dashboard interface
 - Reusable React components and TypeScript data modeling
 - GitHub Pages deployment
-- GitHub Actions CI for linting and production builds
+- GitHub Actions CI for dependency auditing, linting, production builds, and automated tests
 
 ## Scope and Limitations
 
@@ -94,7 +94,7 @@ The quality workflow now runs with read-only repository permissions. CI validate
 ## Maintenance review — 2026-12-21
 
 - Reviewed the React dashboard, customer data model, browser-local persistence validation, risk summary, package scripts, and CI workflow.
-- The current `main` CI run on `91e1072` fails at `npm audit --audit-level=high` before lint, build, and tests execute. The audit reports a critical `cross-spawn` issue, a high-severity `minimatch` issue, and a moderate `semver` issue in the dependency tree.
+- At that review, the `main` CI run on `91e1072` failed at `npm audit --audit-level=high` before lint, build, and tests executed. The audit reports a critical `cross-spawn` issue, a high-severity `minimatch` issue, and a moderate `semver` issue in the dependency tree.
 - The audit gate was not weakened or bypassed. Dependency remediation remains a separate review task; open Dependabot PRs were not merged and the lockfile was not changed.
 - Source review found customer storage validation and duplicate-ID checks in place. The product remains a single-browser demo using illustrative data, not a live CRM.
 - Manual keyboard, screen-reader, rendered-contrast, and cross-device QA remain outstanding. No application behavior or production data was changed.
