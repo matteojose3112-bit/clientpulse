@@ -84,3 +84,29 @@ test("rejects incomplete token responses and failed exchanges", async () => {
     (error) => error.status === 401 && error.message === "Unauthorized",
   );
 });
+
+
+test("applies a bounded abort signal to OAuth token requests", async () => {
+  let signal;
+  await refreshHubSpotAccessToken({
+    refreshToken: "refresh",
+    clientId: "client",
+    clientSecret: "secret",
+    requestTimeoutMs: 5_000,
+    fetchImpl: async (_url, options) => {
+      signal = options.signal;
+      return { ok: true, json: async () => ({
+        access_token: "access", refresh_token: "rotated", expires_in: 1800,
+      }) };
+    },
+  });
+  assert.ok(signal instanceof AbortSignal);
+  assert.equal(signal.aborted, false);
+  await assert.rejects(
+    () => refreshHubSpotAccessToken({
+      refreshToken: "refresh", clientId: "client", clientSecret: "secret",
+      requestTimeoutMs: 61_000,
+    }),
+    /between 1 second and 60 seconds/,
+  );
+});
