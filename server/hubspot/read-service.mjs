@@ -18,6 +18,7 @@ export function createHubSpotReadService({
   fetchImpl = globalThis.fetch,
   now = Date.now,
   refreshSkewMs = 60_000,
+  requestTimeoutMs = 15_000,
 } = {}) {
   if (!tokenStore || typeof tokenStore.get !== "function" || typeof tokenStore.save !== "function") {
     throw new TypeError("A token store with get() and save() is required.");
@@ -28,6 +29,10 @@ export function createHubSpotReadService({
   if (typeof fetchImpl !== "function") throw new TypeError("A Fetch-compatible implementation is required.");
   if (!Number.isSafeInteger(refreshSkewMs) || refreshSkewMs < 0 || refreshSkewMs > 10 * 60 * 1000) {
     throw new RangeError("Refresh skew must be between 0 and 10 minutes.");
+  }
+
+  if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1_000 || requestTimeoutMs > 60_000) {
+    throw new RangeError("Request timeout must be between 1 second and 60 seconds.");
   }
 
   const refreshes = new Map();
@@ -95,6 +100,7 @@ export function createHubSpotReadService({
         clientId,
         clientSecret,
         fetchImpl,
+        requestTimeoutMs,
       });
       const nextTokens = {
         accessToken: refreshed.accessToken,
@@ -120,7 +126,7 @@ export function createHubSpotReadService({
 
   async function withClient(userId, operation, options) {
     const { tokens } = await loadTokens(userId);
-    const client = createHubSpotClient({ accessToken: tokens.accessToken, fetchImpl });
+    const client = createHubSpotClient({ accessToken: tokens.accessToken, fetchImpl, requestTimeoutMs });
     return client[operation](options);
   }
 
