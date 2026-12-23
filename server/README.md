@@ -1,7 +1,8 @@
 # ClientPulse HubSpot server foundation
 
 This folder contains the server-side integration foundation. It is intentionally
-separate from the GitHub Pages frontend.
+separate from the GitHub Pages frontend, which continues to run without backend
+configuration.
 
 ## Implemented
 
@@ -11,36 +12,41 @@ separate from the GitHub Pages frontend.
   exchange, and refresh-token exchange. Credentials are supplied by trusted
   server-side callers and sent in form-encoded POST bodies.
 - `security/token-vault.mjs`: AES-256-GCM encryption/decryption helpers for
-  secrets before durable server-side storage. The encryption key must be kept
-  separately from the encrypted database values.
+  secrets before durable server-side storage. Keep the encryption key outside
+  the database.
+- `security/oauth-state.mjs`: random, short-lived, single-use OAuth state.
+  The included in-memory adapter is development-only; production must inject a
+  shared store with an atomic consume operation.
+- `security/session-cookie.mjs`: signed opaque session-cookie helpers with
+  HttpOnly, SameSite=Lax, expiry, and Secure-by-default attributes.
 - Node built-in tests cover API requests, OAuth request construction, token
-  refresh, encryption round-trips, tampering, and invalid inputs.
+  refresh, encryption, state expiry/replay, cookie signing, tampering, and
+  invalid inputs.
 
-## Not implemented yet
+## Not a live integration yet
 
-This is not a deployable/live OAuth integration. It does not yet include:
-OAuth callback routes, single-use OAuth state storage, authenticated user
-sessions, CSRF/origin protections, durable token persistence, per-user
-connection ownership, scheduled token refresh, or deployment configuration.
+These are tested building blocks, not a deployed or end-to-end OAuth service.
+Still required:
 
-## Security and deployment requirements
+- HTTP connect/callback/disconnect routes and exact registered redirect URI.
+- A real application login system. A signed cookie alone does not identify or
+  authenticate a person; bind each server-side session to an authenticated user.
+- Durable shared session, OAuth state, and encrypted token storage.
+- CSRF and origin checks on state-changing endpoints.
+- Per-user HubSpot connection ownership and safe disconnect.
+- Refresh-token rotation/race handling, rate limits, request timeouts, and safe
+  error responses.
+- Backend hosting over HTTPS and secret configuration.
 
-Before enabling a live connection:
+Do not use the in-memory state store or process-local persistence in production.
+Do not expose access tokens, refresh tokens, client secrets, or encryption keys
+to browser code, frontend `VITE_*` variables, logs, or API responses.
 
-1. Add short-lived, single-use OAuth state backed by a shared durable store.
-2. Implement callback handling and bind the HubSpot connection to an
-   authenticated application user.
-3. Store encrypted access/refresh tokens in a managed database or durable
-   storage. Keep the encryption key in the host's secret manager, not the DB.
-4. Add authenticated sessions, CSRF/origin protections, and safe disconnect.
-5. Request only read scopes for the CRM objects actually displayed.
-6. Handle rate limits, request timeouts, token refresh races, and safe errors.
-   Never log credentials or full sensitive CRM payloads.
-7. Deploy behind HTTPS with the exact registered OAuth callback URL.
+## Data boundaries
 
-The existing GitHub Pages demo must continue to work without HubSpot
-configuration. HubSpot records must remain distinct from illustrative customer
-health scores; do not infer ClientPulse health from HubSpot lifecycle stage.
+Request only the read scopes for CRM objects actually displayed. HubSpot
+records must remain distinct from ClientPulse's illustrative sample data.
+Never infer ClientPulse customer health scores from HubSpot lifecycle stage.
 
 ## Local checks
 
