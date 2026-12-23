@@ -1,6 +1,12 @@
 const HUBSPOT_API_BASE = "https://api.hubapi.com";
 const OBJECTS = new Set(["contacts", "companies", "deals"]);
 
+function validateRequestTimeout(requestTimeoutMs) {
+  if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1_000 || requestTimeoutMs > 60_000) {
+    throw new RangeError("Request timeout must be between 1 second and 60 seconds.");
+  }
+}
+
 const DEFAULT_PROPERTIES = {
   contacts: ["firstname", "lastname", "email", "phone", "jobtitle", "lifecyclestage"],
   companies: ["name", "domain", "industry", "phone", "city", "country"],
@@ -26,6 +32,7 @@ export function createHubSpotClient({
   accessToken,
   fetchImpl = globalThis.fetch,
   apiBaseUrl = HUBSPOT_API_BASE,
+  requestTimeoutMs = 15_000,
 } = {}) {
   if (typeof accessToken !== "string" || accessToken.trim() === "") {
     throw new TypeError("A server-side HubSpot access token is required.");
@@ -33,10 +40,12 @@ export function createHubSpotClient({
   if (typeof fetchImpl !== "function") {
     throw new TypeError("A Fetch-compatible implementation is required.");
   }
+  validateRequestTimeout(requestTimeoutMs);
 
   async function request(path) {
     const response = await fetchImpl(`${apiBaseUrl}${path}`, {
       method: "GET",
+      signal: AbortSignal.timeout(requestTimeoutMs),
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/json",
