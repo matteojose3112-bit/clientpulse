@@ -18,6 +18,9 @@ configuration.
 - `hubspot/read-service.mjs`: per-user read service that decrypts credentials
   only on the server, refreshes expired access tokens, persists rotated
   credentials encrypted, and exposes read-only CRM list operations.
+- `hubspot/integration.mjs`: composition factory that wires the PostgreSQL
+  adapters, OAuth handlers, read service, and seven documented route handlers
+  together when supplied with the host application's real authenticator.
 - `hubspot/read-routes.mjs`: authenticated GET handlers for CRM contacts,
   companies, deals, and connection status. They validate pagination, disable
   caching, and return sanitized errors without provider credentials.
@@ -50,12 +53,14 @@ a TLS-secured connection pool, loading secrets from the hosting environment,
 and applying `storage/schema.sql`. No database driver or provider has been
 selected or added.
 
-Wire the adapters into `createHubSpotOAuthHandlers` as
-`stateStore: createPostgresHubSpotStateStore(pool)` and
-`tokenStore: createPostgresHubSpotTokenStore(pool)`. The database must be
-private to the backend; do not expose its connection string to the browser.
-The token adapter stores only the encrypted envelope supplied by the OAuth
-handler. The encryption key must remain separate from the database.
+Use `createHubSpotIntegration({ database: pool, authenticate, config })` to
+compose the PostgreSQL adapters, OAuth handlers, read service, and route map.
+The returned route map documents the exact method/path-to-handler wiring for
+the host framework. The `authenticate` adapter must resolve a real, logged-in
+application user on every request. The database must be private to the backend;
+do not expose its connection string to the browser. The token adapter stores
+only the encrypted envelope supplied by the OAuth handler. The encryption key
+must remain separate from the database.
 
 The token adapter's `get(userId)` method returns the encrypted record. The
 `createHubSpotReadService` helper decrypts it only in server memory, refreshes
@@ -71,7 +76,7 @@ only CRM page data and connection metadata, never OAuth credentials.
 These are tested building blocks, not a deployed or end-to-end OAuth service.
 Still required:
 
-- Mount the route handlers in an HTTPS Node backend and register the exact
+- Mount the composed route map in an HTTPS Node backend and register the exact
   callback URI with HubSpot.
 - A real application login system. A signed cookie alone does not identify or
   authenticate a person; bind each server-side session to an authenticated user.
