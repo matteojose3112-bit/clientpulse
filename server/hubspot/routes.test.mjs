@@ -12,6 +12,7 @@ const config = {
   tokenEncryptionKey: KEY,
   successRedirect: "https://app.example.test/settings/integrations",
   failureRedirect: "https://app.example.test/settings/integrations",
+  appOrigin: "https://app.example.test",
 };
 
 function setup({ userId = "user-1", fetchImpl } = {}) {
@@ -108,7 +109,7 @@ test("callback rejects replay, expired state, and a different logged-in user", a
 test("disconnect requires authentication and deletes only the current user's token", async () => {
   const { handlers, tokens } = setup();
   tokens.set("user-1", { encryptedTokens: "ciphertext" });
-  const response = await handlers.disconnect(new Request("https://api.example.test/disconnect", { method: "POST" }));
+  const response = await handlers.disconnect(new Request("https://api.example.test/disconnect", { method: "POST", headers: { Origin: "https://app.example.test" } }));
   assert.equal(response.status, 204);
   assert.equal(tokens.has("user-1"), false);
 });
