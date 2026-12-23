@@ -1,0 +1,144 @@
+import { createHash, randomBytes } from "node:crypto";
+import { buildHubSpotAuthorizationUrl, exchangeHubSpotAuthorizationCode } from "./oauth.mjs";
+import { encryptSecret } from "../security/token-vault.mjs";
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+function safeRedirect(target, result) {
+  const url = new URL(target);
+  url.searchParams.set("hubspot", result);
+  return Response.redirect(url, 303);
+}
+
+function requiredString(value, name) {
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new TypeError(`${name} is required.`);
+  }
+  return value.trim();
+}
+
+/**
+ * Framework-neutral OAuth route handlers.
+ *
+ * Required adapters:
+ * - authenticate(request) -> { userId } for a real logged-in application user
+ * - stateStore.put(digest, transaction) and atomic stateStore.consume(digest)
+ * - tokenStore.save(userId, record) and tokenStore.delete(userId)
+ *
+ * The state store must be shared/durable in production. The token store must
+ * persist only encrypted tokens. These handlers never return OAuth tokens.
+ */
+export function createHubSpotOAuthHandlers({
+  config,
+  authenticate,
+  stateStore,
+  tokenStore,
+  fetchImpl = globalThis.fetch,
+  now = Date.now,
+  stateTtlMs = 10 * 60 * 1000,
+} = {}) {
+  const clientId = requiredString(config?.clientId, "HubSpot client ID");
+  const clientSecret = requiredString(config?.clientSecret, "HubSpot client secret");
+  const redirectUri = requiredString(config?.redirectUri, "HubSpot redirect URI");
+  const scopes = requiredString(config?.scopes, "HubSpot scopes");
+  const encryptionKey = requiredString(config?.tokenEncryptionKey, "Token encryption key");
+  const successRedirect = requiredString(config?.successRedirect, "Success redirect");
+  const failureRedirect = requiredString(config?.failureRedirect, "Failure redirect");
+  // Fixed configured destinations only; never accept a redirect target from a request.
+  new URL(successRedirect);
+  new URL(failureRedirect);
+
+  if (typeof authenticate !== "function") throw new TypeError("An application authenticate() adapter is required.");
+  if (!stateStore || typeof stateStore.put !== "function" || typeof stateStore.consume !== "function") {
+    throw new TypeError("A durable OAuth state store with put() and atomic consume() is required.");
+  }
+  if (!tokenStore || typeof tokenStore.save !== "function" || typeof tokenStore.delete !== "function") {
+    throw new TypeError("A token store with save() and delete() is required.");
+  }
+  if (typeof fetchImpl !== "function") throw new TypeError("A Fetch-compatible implementation is required.");
+  if (!Number.isInteger(stateTtlMs) || stateTtlMs < 1_000 || stateTtlMs > 30 * 60 * 1000) {
+    throw new RangeError("OAuth state TTL must be between 1 second and 30 minutes.");
+  }
+
+  async function getUser(request) {
+    const identity = await authenticate(request);
+    if (!identity || typeof identity.userId !== "string" || identity.userId.trim() === "") return null;
+    return identity.userId;
+  }
+
+  return Object.freeze({
+    async connect(request) {
+      const userId = await getUser(request);
+      if (!userId) return json({ error: "Authentication required." }, 401);
+
+      const state = randomBytes(32).toString("base64url");
+      const digest = createHash("sha256").update(state).digest("hex");
+      await stateStore.put(digest, { userId, expiresAt: now() + stateTtlMs });
+
+      const location = buildHubSpotAuthorizationUrl({
+        clientId, redirectUri, scopes, state,
+      });
+      return Response.redirect(location, 302);
+    },
+
+    async callback(request) {
+      const userId = await getUser(request);
+      if (!userId) return json({ error: "Authentication required." }, 401);
+
+      const url = new URL(request.url);
+      if (url.searchParams.has("error")) {
+        return safeRedirect(failureRedirect, "error");
+      }
+      const state = url.searchParams.get("state");
+      const code = url.searchParams.get("code");
+      if (!state || !code || code.length > 4096) {
+        return safeRedirect(failureRedirect, "error");
+      }
+
+      const digest = createHash("sha256").update(state).digest("hex");
+      // Atomic consume before token exchange prevents replay, including on failure.
+      const transaction = await stateStore.consume(digest);
+      if (
+        !transaction ||
+        transaction.userId !== userId ||
+        !Number.isFinite(transaction.expiresAt) ||
+        transaction.expiresAt <= now()
+      ) {
+        return safeRedirect(failureRedirect, "error");
+      }
+
+      try {
+        const tokens = await exchangeHubSpotAuthorizationCode({
+          code, clientId, clientSecret, redirectUri, fetchImpl,
+        });
+        const encryptedTokens = encryptSecret(JSON.stringify({
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+          tokenType: tokens.tokenType,
+          scope: tokens.scope,
+        }), encryptionKey);
+        await tokenStore.save(userId, {
+          encryptedTokens,
+          expiresAt: now() + tokens.expiresIn * 1000,
+          scopes: tokens.scope,
+        });
+        return safeRedirect(successRedirect, "connected");
+      } catch {
+        // Never echo provider errors or credential material to the browser.
+        return safeRedirect(failureRedirect, "error");
+      }
+    },
+
+    async disconnect(request) {
+      const userId = await getUser(request);
+      if (!userId) return json({ error: "Authentication required." }, 401);
+      await tokenStore.delete(userId);
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    },
+  });
+}
