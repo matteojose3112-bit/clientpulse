@@ -1,6 +1,12 @@
 const HUBSPOT_OAUTH_AUTHORIZE_URL = "https://app.hubspot.com/oauth/authorize";
 const HUBSPOT_OAUTH_TOKEN_URL = "https://api.hubapi.com/oauth/v3/token";
 
+function validateRequestTimeout(requestTimeoutMs) {
+  if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1_000 || requestTimeoutMs > 60_000) {
+    throw new RangeError("Request timeout must be between 1 second and 60 seconds.");
+  }
+}
+
 function requireNonEmptyString(value, name) {
   if (typeof value !== "string" || value.trim() === "") {
     throw new TypeError(`${name} is required.`);
@@ -26,9 +32,10 @@ export function buildHubSpotAuthorizationUrl({
   return url.toString();
 }
 
-async function postTokenForm(form, fetchImpl) {
+async function postTokenForm(form, fetchImpl, requestTimeoutMs) {
   const response = await fetchImpl(HUBSPOT_OAUTH_TOKEN_URL, {
     method: "POST",
+    signal: AbortSignal.timeout(requestTimeoutMs),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(form).toString(),
   });
@@ -65,15 +72,17 @@ export function exchangeHubSpotAuthorizationCode({
   clientSecret,
   redirectUri,
   fetchImpl = globalThis.fetch,
+  requestTimeoutMs = 15_000,
 } = {}) {
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl is required.");
+  validateRequestTimeout(requestTimeoutMs);
   return postTokenForm({
     grant_type: "authorization_code",
     code: requireNonEmptyString(code, "code"),
     client_id: requireNonEmptyString(clientId, "clientId"),
     client_secret: requireNonEmptyString(clientSecret, "clientSecret"),
     redirect_uri: requireNonEmptyString(redirectUri, "redirectUri"),
-  }, fetchImpl);
+  }, fetchImpl, requestTimeoutMs);
 }
 
 export function refreshHubSpotAccessToken({
@@ -81,12 +90,14 @@ export function refreshHubSpotAccessToken({
   clientId,
   clientSecret,
   fetchImpl = globalThis.fetch,
+  requestTimeoutMs = 15_000,
 } = {}) {
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl is required.");
+  validateRequestTimeout(requestTimeoutMs);
   return postTokenForm({
     grant_type: "refresh_token",
     refresh_token: requireNonEmptyString(refreshToken, "refreshToken"),
     client_id: requireNonEmptyString(clientId, "clientId"),
     client_secret: requireNonEmptyString(clientSecret, "clientSecret"),
-  }, fetchImpl);
+  }, fetchImpl, requestTimeoutMs);
 }
