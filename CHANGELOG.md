@@ -2,6 +2,7 @@
 
 ### Added
 - Abortable timeouts for HubSpot CRM API requests, OAuth authorization-code exchange, and refresh-token exchange.
+- PostgreSQL cleanup for expired OAuth state rows, exposed as a scheduled maintenance task through the integration factory.
 - A shared integration setting for outbound provider request timeouts, defaulting to 15 seconds and validating a 1–60-second range; documented the optional `HUBSPOT_REQUEST_TIMEOUT_MS` backend environment variable.
 - Automated tests for timeout signals and invalid timeout configuration.
 
