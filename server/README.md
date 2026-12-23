@@ -15,6 +15,12 @@ configuration.
   handlers. They require an injected real-user authenticator, atomic durable
   OAuth-state storage, and encrypted token storage; callback state is bound to
   the initiating user, and disconnect checks the application Origin.
+- `hubspot/read-service.mjs`: per-user read service that decrypts credentials
+  only on the server, refreshes expired access tokens, persists rotated
+  credentials encrypted, and exposes read-only CRM list operations.
+- `hubspot/read-routes.mjs`: authenticated GET handlers for CRM contacts,
+  companies, deals, and connection status. They validate pagination, disable
+  caching, and return sanitized errors without provider credentials.
 - `security/token-vault.mjs`: AES-256-GCM encryption/decryption helpers for
   secrets before durable server-side storage. Keep the encryption key outside
   the database.
@@ -24,8 +30,9 @@ configuration.
 - `security/session-cookie.mjs`: signed opaque session-cookie helpers with
   HttpOnly, SameSite=Lax, expiry, and Secure-by-default attributes.
 - Node built-in tests cover API requests, OAuth request construction, token
-  refresh, callback replay/ownership, encrypted token persistence, origin
-  checks, state expiry, cookie signing, tampering, and invalid inputs.
+  refresh and persistence, callback replay/ownership, encrypted token
+  persistence, authenticated read endpoints, origin checks, state expiry,
+  cookie signing, tampering, and invalid inputs.
 
 - `storage/postgres-hubspot-store.mjs`: PostgreSQL-compatible durable adapters
   for single-use OAuth state and per-user encrypted token records. The state
@@ -50,10 +57,14 @@ private to the backend; do not expose its connection string to the browser.
 The token adapter stores only the encrypted envelope supplied by the OAuth
 handler. The encryption key must remain separate from the database.
 
-The token adapter's `get(userId)` method returns the encrypted record. A
-trusted server-side service must decrypt it with the token-vault helper and
-refresh expired access tokens before making HubSpot API calls. Do not return
-the decrypted credentials to the frontend.
+The token adapter's `get(userId)` method returns the encrypted record. The
+`createHubSpotReadService` helper decrypts it only in server memory, refreshes
+expired access tokens, and saves the rotated token envelope encrypted. Mount
+`createHubSpotReadHandlers` behind the same real-user authentication system
+as the OAuth routes. Suggested routes are GET
+`/api/hubspot/status`, `/api/hubspot/contacts`,
+`/api/hubspot/companies`, and `/api/hubspot/deals`. The handlers return
+only CRM page data and connection metadata, never OAuth credentials.
 
 ## Not a live integration yet
 
@@ -69,8 +80,10 @@ Still required:
 - CSRF and origin checks on all state-changing endpoints (the disconnect
   handler already enforces the configured application Origin).
 - Per-user HubSpot connection ownership and safe disconnect.
-- Refresh-token rotation/race handling, rate limits, request timeouts, and safe
-  error responses.
+- Distributed refresh-token rotation coordination for multi-instance hosting.
+  The current helper serializes refreshes only within one Node process; use a
+  distributed lock or database compare-and-swap before scaling horizontally.
+- Rate limits, request timeouts, and operational monitoring.
 - Backend hosting over HTTPS and secret configuration.
 
 Do not use the in-memory state store or process-local persistence in production.
