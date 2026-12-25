@@ -2,6 +2,17 @@
 
 All notable changes to ClientPulse are documented here. Historical entries describe the project at the time; the current scope and deployment status are summarized in [README.md](README.md) and [ROADMAP.md](ROADMAP.md).
 
+## [Unreleased] — HubSpot integration flow verification — 2026-12-25
+
+### Added
+- Added a composed integration test covering OAuth connect, callback state consumption, encrypted token persistence, authenticated read-only contacts retrieval, callback replay rejection, and disconnect.
+- Used isolated fake PostgreSQL and HubSpot provider adapters; no real account, credentials, customer records, database, or hosted service were accessed.
+
+### Documentation
+- Clarified that the test verifies internal composition and does not constitute a live HubSpot end-to-end deployment.
+
+---
+
 ## [Unreleased] — Server foundation hardening — 2026-12-23
 
 ### Added
