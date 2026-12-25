@@ -31,7 +31,7 @@ The deployed product remains a frontend-only demonstration. The HubSpot server c
 
 ## Phase 2 — HubSpot Server Foundation
 
-**Status: Implementation complete; production deployment not configured**
+**Status: Implementation and mocked composition-flow verification complete; production deployment not configured**
 
 - [x] Add server-side HubSpot OAuth URL and token exchange helpers.
 - [x] Add single-use OAuth callback state handling and per-user ownership checks.
@@ -45,6 +45,7 @@ The deployed product remains a frontend-only demonstration. The HubSpot server c
 - [x] Validate page size/cursors and disable response caching on CRM endpoints.
 - [x] Return sanitized provider errors without leaking credentials or upstream details.
 - [x] Add a composition factory and documented route map.
+- [x] Add a composed OAuth-to-read-to-disconnect integration test using isolated fake database and provider adapters; real HubSpot account verification remains a deployment handoff task.
 - [x] Add bounded outbound HubSpot CRM and OAuth request timeouts.
 - [x] Add indexed cleanup for expired OAuth state rows and expose a maintenance function.
 - [x] Add automated tests for storage, OAuth, refresh, route behavior, timeout handling, and maintenance.
