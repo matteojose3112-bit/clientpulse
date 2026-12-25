@@ -12,7 +12,7 @@ ClientPulse is a deployed, frontend-only MVP. It demonstrates an account portfol
 
 **Live application:** https://matteojose3112-bit.github.io/clientpulse/
 
-The deployed MVP is intentionally limited to a single-browser experience with sample data. It is not a production CRM or a multi-user customer-success system. The repository also contains a separate, server-side HubSpot OAuth and read-only CRM foundation written in JavaScript ES modules. It includes encrypted token storage, authenticated route handlers, PostgreSQL adapters, and bounded outbound request timeouts; it is not deployed or connected to the live frontend.
+The deployed MVP is intentionally limited to a single-browser experience with sample data. It is not a production CRM or a multi-user customer-success system. The repository also contains a separate, server-side HubSpot OAuth and read-only CRM foundation written in JavaScript ES modules. It includes encrypted token storage, authenticated route handlers, PostgreSQL adapters, bounded outbound request timeouts, and a composed OAuth-to-read-to-disconnect test using isolated fake database and provider adapters; it is not deployed or connected to the live frontend.
 
 ## Current Features
 
@@ -92,7 +92,7 @@ Building practical software through hands-on learning, experimentation, and AI-a
 
 ## HubSpot integration groundwork — 2026-12-23
 
-The repository includes a separate server-side HubSpot integration foundation: OAuth handlers, encrypted token handling, PostgreSQL-compatible storage adapters, a schema, and automated tests. These components are not deployed and do not change the GitHub Pages demo. A production integration still requires a real application authentication provider, a configured PostgreSQL database, HTTPS backend hosting, HubSpot app credentials and redirect registration, and production deployment/configuration. See [server documentation](server/README.md). No live credentials or paid infrastructure are included in the repository.
+The repository includes a separate server-side HubSpot integration foundation: OAuth handlers, encrypted token handling, PostgreSQL-compatible storage adapters, a schema, and automated tests. The composed OAuth-to-read-to-disconnect flow is covered with isolated fake adapters; this verifies internal wiring, not connectivity to a real HubSpot developer account. These components are not deployed and do not change the GitHub Pages demo. A production integration still requires a real application authentication provider, a configured PostgreSQL database, HTTPS backend hosting, HubSpot app credentials and redirect registration, and production deployment/configuration. See [server documentation](server/README.md). No live credentials or paid infrastructure are included in the repository.
 
 ## HubSpot request hardening — 2026-12-23
 
