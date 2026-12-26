@@ -108,6 +108,7 @@ The project follows:
 
 ## Project Documentation
 
+- [Business case study](docs/CASE_STUDY.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [HubSpot server documentation](server/README.md)
