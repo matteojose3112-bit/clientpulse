@@ -59,6 +59,27 @@ The deployed MVP is intentionally limited to a single-browser experience with sa
 
 These limitations are deliberate boundaries of the completed frontend MVP, not claims of unfinished production functionality.
 
+## Run locally
+
+Requirements: Node.js and npm.
+
+From the repository root:
+
+```bash
+npm ci
+npm run dev
+```
+
+Vite prints the local development URL when the server starts. To run the repository checks:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+The test command also runs the server-side HubSpot foundation tests. The server foundation is a set of integration modules and route handlers, not a separately hosted application; it requires a host application's real authentication, database, HTTPS hosting, and HubSpot app configuration before it can serve live CRM data. The public GitHub Pages frontend remains independent of that foundation.
+
 ## Tech Stack
 
 **Frontend**
