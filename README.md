@@ -4,6 +4,22 @@ A customer-success portfolio dashboard built through hands-on software developme
 
 ClientPulse demonstrates how a customer-success team could review account health, identify accounts that may need attention, and prioritize follow-up conversations.
 
+## Project overview
+
+**Problem:** Customer-success teams need a quick way to understand account health, spot customers that may need attention, and organize follow-up priorities.
+
+**Solution:** ClientPulse provides a customer-success portfolio dashboard with account health indicators, search and filtering, editable status, risk summaries, and a sample activity feed. A separate JavaScript server foundation explores authenticated, read-only HubSpot connectivity.
+
+**Who benefits:** Customer-success managers, account managers, CRM administrators, and small teams that need a simple account-health overview or a starting point for CRM-connected workflows.
+
+**Key features:** Account portfolio; Healthy/At Risk/Critical status; health-score display; portfolio summaries; search and filters; risk ordering; responsive interface; browser-local demo persistence; separately tested HubSpot OAuth and read-only API foundation.
+
+**Technologies:** React, TypeScript, Vite, Tailwind CSS, Node.js, JavaScript ES modules, PostgreSQL-compatible adapters, GitHub Actions, and GitHub Pages.
+
+**Screenshots:** [Open the live demo](https://matteojose3112-bit.github.io/clientpulse/). The repository does not yet contain dedicated product screenshots; captures should show the portfolio overview, account detail/status interaction, and risk summary. The public demo uses illustrative data.
+
+
+
 ## Current Status
 
 **Functional frontend MVP complete · Maintenance mode**
