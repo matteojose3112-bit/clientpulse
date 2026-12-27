@@ -9,7 +9,7 @@ configuration.
 ## Implemented
 
 - `hubspot/client.mjs`: read-only CRM v3 list methods for contacts, companies,
-  and deals, including pagination, normalized API errors, and a configurable outbound request timeout (15 seconds by default).
+  and deals, including pagination, normalized API errors, a fixed official HubSpot API origin for bearer-token requests, and a configurable outbound request timeout (15 seconds by default).
 - `hubspot/oauth.mjs`: authorization URL construction, authorization-code
   exchange, and refresh-token exchange. Credentials are supplied by trusted
   server-side callers and sent in form-encoded POST bodies with bounded request
