@@ -91,6 +91,23 @@ test("normalizes HubSpot API errors without swallowing the status", async () => 
 });
 
 
+
+test("keeps bearer-token requests pinned to the official HubSpot API origin", async () => {
+  let requestedUrl;
+  const client = createHubSpotClient({
+    accessToken: "server-only-token",
+    apiBaseUrl: "https://attacker.example",
+    fetchImpl: async (url) => {
+      requestedUrl = url;
+      return { ok: true, json: async () => ({ results: [] }) };
+    },
+  });
+
+  await client.listContacts();
+  assert.ok(requestedUrl.startsWith("https://api.hubapi.com/"));
+  assert.equal(requestedUrl.includes("attacker.example"), false);
+});
+
 test("applies a bounded abort signal to outbound CRM requests", async () => {
   let signal;
   const client = createHubSpotClient({
