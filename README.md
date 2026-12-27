@@ -123,6 +123,8 @@ Building practical software through hands-on learning, experimentation, and AI-a
 
 ## Historical maintenance notes
 
+- **2026-12-27:** Pinned server-side HubSpot CRM bearer-token requests to the official API origin after a security review; added regression coverage against alternate-origin overrides. CI verification is pending.
+
 - **2026-11-03 / 2026-11-27:** Confirmed the deployed frontend MVP and moved the project into maintenance mode. Sample data remains illustrative and edits persist only in the current browser.
 - **2026-12-20:** Confirmed the need for read-only CI permissions and explicit, reviewable dependency updates.
 - **2026-12-21:** At that review, the `main` CI run on `91e1072` failed at the high-severity dependency audit before lint, build, and tests. The audit gate was retained; reviewed dependency updates subsequently remediated the reported advisories and the updated CI passed.
