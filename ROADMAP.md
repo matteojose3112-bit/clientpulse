@@ -107,7 +107,7 @@ Review date: 2026-12-27
 
 ## Historical maintenance record
 
-- **2026-12-27:** Security review identified that the CRM client accepted a caller-supplied API base URL while attaching a bearer token. Requests are now pinned to the official HubSpot API origin, with regression coverage. CI verification is pending.
+- **2026-12-27:** Security review identified that the CRM client accepted a caller-supplied API base URL while attaching a bearer token. Requests are now pinned to the official HubSpot API origin, with regression coverage. GitHub Actions passed lint, production build, all 61 automated tests, and the high-severity dependency audit on commit `7963f56`.
 
 - **2026-11-03:** Confirmed the deployed frontend MVP and moved the project into maintenance mode.
 - **2026-11-27:** Reaffirmed that deferred backend, multi-user, CRM, workflow, and automation concepts were not MVP requirements.
