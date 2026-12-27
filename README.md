@@ -16,9 +16,23 @@ ClientPulse demonstrates how a customer-success team could review account health
 
 **Technologies:** React, TypeScript, Vite, Tailwind CSS, Node.js, JavaScript ES modules, PostgreSQL-compatible adapters, GitHub Actions, and GitHub Pages.
 
-**Screenshots:** [Open the live demo](https://matteojose3112-bit.github.io/clientpulse/). The repository does not yet contain dedicated product screenshots; captures should show the portfolio overview, account detail/status interaction, and risk summary. The public demo uses illustrative data.
+## Live demo
 
+[Open ClientPulse](https://matteojose3112-bit.github.io/clientpulse/)
 
+The public demo uses illustrative data and browser-local persistence.
+
+## Screenshots
+
+These captures show the ClientPulse customer-success dashboard and its key interface views. Open the [screenshots folder](./docs/screenshots/) to view the image files individually.
+
+![ClientPulse screenshot 1](docs/screenshots/clientpulse%201.png)
+
+![ClientPulse screenshot 2](docs/screenshots/clientpulse%202.png)
+
+![ClientPulse screenshot 3](docs/screenshots/clientpulse%203.png)
+
+![ClientPulse screenshot 4](docs/screenshots/clientpulse%204.png)
 
 ## Current Status
 
