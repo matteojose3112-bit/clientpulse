@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] — HubSpot API origin hardening — 2026-12-27
+
+### Security
+- Pinned CRM bearer-token requests to the official `https://api.hubapi.com` origin instead of allowing callers to override the API base URL.
+- Added regression coverage proving a caller-supplied alternate origin cannot receive the HubSpot authorization header.
+
+
 All notable changes to ClientPulse are documented here. Historical entries describe the project at the time; the current scope and deployment status are summarized in [README.md](README.md) and [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased] — HubSpot integration flow verification — 2026-12-25
