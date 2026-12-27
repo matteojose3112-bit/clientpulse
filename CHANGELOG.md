@@ -5,6 +5,7 @@
 ### Security
 - Pinned CRM bearer-token requests to the official `https://api.hubapi.com` origin instead of allowing callers to override the API base URL.
 - Added regression coverage proving a caller-supplied alternate origin cannot receive the HubSpot authorization header.
+- Verified GitHub Actions on `7963f56`: lint, production build, all 61 automated tests, and the high-severity dependency audit passed.
 
 
 All notable changes to ClientPulse are documented here. Historical entries describe the project at the time; the current scope and deployment status are summarized in [README.md](README.md) and [ROADMAP.md](ROADMAP.md).
