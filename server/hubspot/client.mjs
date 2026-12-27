@@ -42,7 +42,7 @@ export function createHubSpotClient({
   validateRequestTimeout(requestTimeoutMs);
 
   async function request(path) {
-    const response = await fetchImpl(`${apiBaseUrl}${path}`, {
+    const response = await fetchImpl(`${HUBSPOT_API_BASE}${path}`, {
       method: "GET",
       signal: AbortSignal.timeout(requestTimeoutMs),
       headers: {
