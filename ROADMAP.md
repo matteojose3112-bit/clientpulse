@@ -91,6 +91,8 @@ These ideas should only be revisited if there is a clear practical reason and a 
 
 ## Maintenance Scope
 
+- [x] Pin HubSpot CRM bearer-token requests to the official HubSpot API origin and add a regression test against alternate-origin overrides (2026-12-27).
+
 ClientPulse should remain stable and accurately represented as a frontend demonstration. Maintenance may include fixing reproducible defects, keeping dependencies and CI healthy, correcting documentation or deployment issues, and addressing clear accessibility or responsive-layout defects.
 
 Manual browser checks across mobile, tablet, and desktop; keyboard-only interaction; and rendered contrast review should be performed before making stronger accessibility or cross-device claims. They are not recorded as completed by this documentation update.
@@ -101,9 +103,11 @@ Manual browser checks across mobile, tablet, and desktop; keyboard-only interact
 
 The frontend milestone is complete. The server foundation is implemented and tested, but production activation is a separate handoff requiring deliberate infrastructure and security decisions.
 
-Review date: 2026-12-23
+Review date: 2026-12-27
 
 ## Historical maintenance record
+
+- **2026-12-27:** Security review identified that the CRM client accepted a caller-supplied API base URL while attaching a bearer token. Requests are now pinned to the official HubSpot API origin, with regression coverage. CI verification is pending.
 
 - **2026-11-03:** Confirmed the deployed frontend MVP and moved the project into maintenance mode.
 - **2026-11-27:** Reaffirmed that deferred backend, multi-user, CRM, workflow, and automation concepts were not MVP requirements.
