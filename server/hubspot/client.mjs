@@ -31,7 +31,6 @@ export class HubSpotApiError extends Error {
 export function createHubSpotClient({
   accessToken,
   fetchImpl = globalThis.fetch,
-  apiBaseUrl = HUBSPOT_API_BASE,
   requestTimeoutMs = 15_000,
 } = {}) {
   if (typeof accessToken !== "string" || accessToken.trim() === "") {
