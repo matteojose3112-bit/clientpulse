@@ -135,6 +135,13 @@ export function createPostgresHubSpotTokenStore(database) {
         const result = await operation({
           get: (id) => getTokenRecord(client, requiredString(id, "Token owner userId")),
           save: (id, record) => saveTokenRecord(client, requiredString(id, "Token owner userId"), record),
+          remove: async (id) => {
+            const ownerId = requiredString(id, "Token owner userId");
+            await client.query(
+              "DELETE FROM clientpulse_hubspot_tokens WHERE user_id = $1",
+              [ownerId],
+            );
+          },
         });
         await client.query("COMMIT");
         transactionStarted = false;
@@ -161,6 +168,10 @@ export function createPostgresHubSpotTokenStore(database) {
 
     async delete(userId) {
       const owner = requiredString(userId, "Token owner userId");
+      if (typeof database.connect === "function") {
+        // Prevent a refresh already in flight from recreating a disconnected row.
+        return this.withRefreshLock(owner, ({ remove }) => remove(owner));
+      }
       await database.query(
         "DELETE FROM clientpulse_hubspot_tokens WHERE user_id = $1",
         [owner],
