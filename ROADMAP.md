@@ -91,6 +91,7 @@ These ideas should only be revisited if there is a clear practical reason and a 
 
 ## Maintenance Scope
 
+- [x] Expose customer health scores as labeled, value-aware progress bars for assistive technology and improve contrast on secondary customer-card labels (2026-12-28).
 - [x] Fail closed when the application authentication adapter is unavailable; add safe 503 responses and regression tests for OAuth and CRM read routes (2026-12-28).
 - [x] Map rejected/expired HubSpot refresh credentials to a safe reauthorization response without exposing provider details (2026-12-28).
 - [x] Verify the complete configured OAuth scope set is granted before persisting a connection (2026-12-28).
