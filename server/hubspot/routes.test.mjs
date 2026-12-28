@@ -15,12 +15,12 @@ const config = {
   appOrigin: "https://app.example.test",
 };
 
-function setup({ userId = "user-1", fetchImpl, authenticate } = {}) {
+function setup({ userId = "user-1", fetchImpl, authenticate, scopes = config.scopes } = {}) {
   const states = new Map();
   const tokens = new Map();
   const calls = { statePut: 0, stateConsume: 0, tokenSave: 0, tokenDelete: 0 };
   const handlers = createHubSpotOAuthHandlers({
-    config,
+    config: { ...config, scopes },
     authenticate: authenticate ?? (async () => userId ? { userId } : null),
     stateStore: {
       async put(key, value) { calls.statePut += 1; states.set(key, value); },
@@ -106,6 +106,52 @@ test("callback rejects replay and a different logged-in user", async () => {
     `https://api.example.test/auth/hubspot/callback?code=code&state=${otherState}`,
   ));
   assert.equal(new URL(rejected.headers.get("Location")).searchParams.get("hubspot"), "error");
+});
+
+
+test("callback refuses to persist a connection when required scopes were not granted", async () => {
+  const { handlers, tokens, calls } = setup({
+    scopes: "crm.objects.contacts.read crm.objects.companies.read",
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({
+        access_token: "private-access",
+        refresh_token: "private-refresh",
+        expires_in: 1800,
+        token_type: "bearer",
+        scope: "crm.objects.contacts.read",
+      }),
+    }),
+  });
+  const start = await handlers.connect(new Request("https://api.example.test/connect"));
+  const state = new URL(start.headers.get("Location")).searchParams.get("state");
+  const response = await handlers.callback(new Request(
+    `https://api.example.test/auth/hubspot/callback?code=auth-code&state=${encodeURIComponent(state)}`,
+  ));
+  assert.equal(response.status, 303);
+  assert.equal(new URL(response.headers.get("Location")).searchParams.get("hubspot"), "error");
+  assert.equal(tokens.size, 0);
+  assert.equal(calls.tokenSave, 0);
+});
+
+test("callback refuses a token response that omits the granted scope list", async () => {
+  const { handlers, tokens } = setup({
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({
+        access_token: "private-access",
+        refresh_token: "private-refresh",
+        expires_in: 1800,
+      }),
+    }),
+  });
+  const start = await handlers.connect(new Request("https://api.example.test/connect"));
+  const state = new URL(start.headers.get("Location")).searchParams.get("state");
+  const response = await handlers.callback(new Request(
+    `https://api.example.test/auth/hubspot/callback?code=auth-code&state=${encodeURIComponent(state)}`,
+  ));
+  assert.equal(new URL(response.headers.get("Location")).searchParams.get("hubspot"), "error");
+  assert.equal(tokens.size, 0);
 });
 
 test("disconnect requires authentication and deletes only the current user's token", async () => {
