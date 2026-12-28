@@ -158,6 +158,10 @@ export function createPostgresHubSpotTokenStore(database) {
 
     async save(userId, record) {
       const owner = requiredString(userId, "Token owner userId");
+      if (typeof database.connect === "function") {
+        // Serialize OAuth reconnect writes with refresh rotation and disconnect.
+        return this.withRefreshLock(owner, ({ save: persist }) => persist(owner, record));
+      }
       await saveTokenRecord(database, owner, record);
     },
 
