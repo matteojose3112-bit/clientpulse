@@ -78,7 +78,7 @@ function CustomerCard({
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <span className="text-xs text-neutral-600">
+          <span className="text-xs text-neutral-400">
             Next action
           </span>
 
