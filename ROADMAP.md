@@ -60,7 +60,7 @@ The deployed product remains a frontend-only demonstration. The HubSpot server c
 - [ ] Mount all seven handlers from the integration route map in the host HTTP framework.
 - [ ] Configure host-level inbound request limits, shared rate limiting, logging, and monitoring.
 - [ ] Schedule `integration.maintenance.cleanupExpiredOAuthStates()`.
-- [ ] Add distributed coordination for refresh-token rotation before running multiple backend instances.
+- [x] Add PostgreSQL transaction-scoped advisory locking for per-user refresh-token rotation across backend instances; validate against the production database before deployment.
 - [ ] Run end-to-end OAuth and CRM read tests against a HubSpot developer account.
 - [ ] Perform a security review and verify account isolation before connecting real customer data.
 
@@ -92,6 +92,8 @@ These ideas should only be revisited if there is a clear practical reason and a 
 ## Maintenance Scope
 
 - [x] Pin HubSpot CRM bearer-token requests to the official HubSpot API origin and add a regression test against alternate-origin overrides (2026-12-27).
+- [x] Require every configured HubSpot OAuth scope to be present in the token response before saving a connection; add regression coverage for partial and missing grants (2026-12-28).
+- [x] Serialize token refresh, OAuth reconnect writes, and disconnect deletes with PostgreSQL transaction-scoped per-user advisory locks; add multi-instance and lifecycle regression tests (2026-12-28).
 
 ClientPulse should remain stable and accurately represented as a frontend demonstration. Maintenance may include fixing reproducible defects, keeping dependencies and CI healthy, correcting documentation or deployment issues, and addressing clear accessibility or responsive-layout defects.
 
@@ -103,7 +105,7 @@ Manual browser checks across mobile, tablet, and desktop; keyboard-only interact
 
 The frontend milestone is complete. The server foundation is implemented and tested, but production activation is a separate handoff requiring deliberate infrastructure and security decisions.
 
-Review date: 2026-12-27
+Review date: 2026-12-28
 
 ## Historical maintenance record
 
