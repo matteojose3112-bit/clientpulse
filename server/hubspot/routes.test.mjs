@@ -15,23 +15,25 @@ const config = {
   appOrigin: "https://app.example.test",
 };
 
-function setup({ userId = "user-1", fetchImpl } = {}) {
+function setup({ userId = "user-1", fetchImpl, authenticate } = {}) {
   const states = new Map();
   const tokens = new Map();
+  const calls = { statePut: 0, stateConsume: 0, tokenSave: 0, tokenDelete: 0 };
   const handlers = createHubSpotOAuthHandlers({
     config,
-    authenticate: async () => userId ? { userId } : null,
+    authenticate: authenticate ?? (async () => userId ? { userId } : null),
     stateStore: {
-      async put(key, value) { states.set(key, value); },
+      async put(key, value) { calls.statePut += 1; states.set(key, value); },
       async consume(key) {
+        calls.stateConsume += 1;
         const value = states.get(key);
         states.delete(key);
         return value ?? null;
       },
     },
     tokenStore: {
-      async save(id, value) { tokens.set(id, value); },
-      async delete(id) { tokens.delete(id); },
+      async save(id, value) { calls.tokenSave += 1; tokens.set(id, value); },
+      async delete(id) { calls.tokenDelete += 1; tokens.delete(id); },
     },
     fetchImpl: fetchImpl ?? (async () => ({
       ok: true,
@@ -45,7 +47,7 @@ function setup({ userId = "user-1", fetchImpl } = {}) {
     })),
     now: () => 50_000,
   });
-  return { handlers, states, tokens };
+  return { handlers, states, tokens, calls };
 }
 
 test("connect requires an authenticated user and stores only a digest of state", async () => {
@@ -123,4 +125,27 @@ test("disconnect rejects cross-origin requests without deleting the connection",
   }));
   assert.equal(response.status, 403);
   assert.equal(tokens.has("user-1"), true);
+});
+
+test("all OAuth routes fail closed when the authentication adapter throws", async () => {
+  const { handlers, calls } = setup({
+    authenticate: async () => { throw new Error("private database or session detail"); },
+  });
+  const connect = await handlers.connect(new Request("https://api.example.test/connect"));
+  assert.equal(connect.status, 503);
+  assert.deepEqual(await connect.json(), { error: "Authentication is temporarily unavailable." });
+
+  const callback = await handlers.callback(new Request(
+    "https://api.example.test/auth/hubspot/callback?code=authorization-code&state=valid-state-value-12345678901234567890",
+  ));
+  assert.equal(callback.status, 503);
+  assert.deepEqual(await callback.json(), { error: "Authentication is temporarily unavailable." });
+
+  const disconnect = await handlers.disconnect(new Request("https://api.example.test/disconnect", {
+    method: "POST",
+    headers: { Origin: "https://app.example.test" },
+  }));
+  assert.equal(disconnect.status, 503);
+  assert.deepEqual(await disconnect.json(), { error: "Authentication is temporarily unavailable." });
+  assert.deepEqual(calls, { statePut: 0, stateConsume: 0, tokenSave: 0, tokenDelete: 0 });
 });
