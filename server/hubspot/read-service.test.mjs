@@ -93,3 +93,68 @@ test("coalesces concurrent refreshes within one backend instance", async () => {
   assert.equal(refreshCalls.length, 1);
   assert.equal(crmCalls.length, 3);
 });
+
+test("coordinates refresh across independent service instances sharing a distributed lock", async () => {
+  const records = new Map([["user-1", {
+    encryptedTokens: encryptSecret(JSON.stringify(initial), KEY),
+    expiresAt: 900_000,
+    scopes: initial.scope,
+  }]]);
+  const requests = [];
+  let queue = Promise.resolve();
+  const sharedStore = {
+    async get(id) { return records.get(id) ?? null; },
+    async save(id, record) { records.set(id, record); },
+    async withRefreshLock(id, operation) {
+      const previous = queue;
+      let release;
+      queue = new Promise((resolve) => { release = resolve; });
+      await previous;
+      try {
+        return await operation({
+          get: async (key) => records.get(key) ?? null,
+          save: async (key, record) => records.set(key, record),
+        });
+      } finally {
+        release();
+      }
+    },
+  };
+  const fetchImpl = async (url) => {
+    requests.push(String(url));
+    if (String(url).includes("/oauth/v3/token")) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return {
+        ok: true,
+        json: async () => ({
+          access_token: "rotated-access",
+          refresh_token: "rotated-refresh",
+          expires_in: 1800,
+          token_type: "bearer",
+          scope: initial.scope,
+        }),
+      };
+    }
+    return { ok: true, json: async () => ({ results: [] }) };
+  };
+  const createService = () => createHubSpotReadService({
+    tokenStore: sharedStore,
+    clientId: "client-id",
+    clientSecret: "client-secret",
+    tokenEncryptionKey: KEY,
+    fetchImpl,
+    now: () => 1_000_000,
+  });
+  const firstInstance = createService();
+  const secondInstance = createService();
+
+  await Promise.all([
+    firstInstance.listContacts("user-1"),
+    secondInstance.listDeals("user-1"),
+  ]);
+
+  assert.equal(requests.filter((url) => url.includes("/oauth/v3/token")).length, 1);
+  assert.equal(requests.filter((url) => url.includes("/crm/v3/objects/")).length, 2);
+  const stored = JSON.parse(decryptSecret(records.get("user-1").encryptedTokens, KEY));
+  assert.equal(stored.refreshToken, "rotated-refresh");
+});
