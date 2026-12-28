@@ -91,6 +91,12 @@ These ideas should only be revisited if there is a clear practical reason and a 
 
 ## Maintenance Scope
 
+- [x] Fail closed when the application authentication adapter is unavailable; add safe 503 responses and regression tests for OAuth and CRM read routes (2026-12-28).
+- [x] Map rejected/expired HubSpot refresh credentials to a safe reauthorization response without exposing provider details (2026-12-28).
+- [x] Verify the complete configured OAuth scope set is granted before persisting a connection (2026-12-28).
+- [x] Serialize per-user refresh-token rotation, OAuth reconnect writes, and disconnect deletes across backend instances with PostgreSQL transaction-scoped advisory locks; production database validation remains pending (2026-12-28).
+- [x] Keep the HubSpot API bearer-token destination pinned to the official API origin (2026-12-27).
+
 - [x] Pin HubSpot CRM bearer-token requests to the official HubSpot API origin and add a regression test against alternate-origin overrides (2026-12-27).
 - [x] Require every configured HubSpot OAuth scope to be present in the token response before saving a connection; add regression coverage for partial and missing grants (2026-12-28).
 - [x] Serialize token refresh, OAuth reconnect writes, and disconnect deletes with PostgreSQL transaction-scoped per-user advisory locks; add multi-instance and lifecycle regression tests (2026-12-28).
