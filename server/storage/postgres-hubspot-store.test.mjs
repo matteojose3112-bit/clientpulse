@@ -179,3 +179,22 @@ test("distributed refresh locking requires a connection pool", async () => {
     /pool with connect\(\)/,
   );
 });
+
+test("token deletion shares the refresh lock so disconnect cannot be undone by a refresh", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values = []) { calls.push({ sql, values }); return { rows: [] }; },
+    release() {},
+  };
+  const store = createPostgresHubSpotTokenStore({
+    async query() { throw new Error("Pool-level query should not be used."); },
+    async connect() { return client; },
+  });
+
+  await store.delete("user-1");
+  assert.equal(calls[0].sql, "BEGIN");
+  assert.match(calls[1].sql, /pg_advisory_xact_lock/);
+  assert.equal(calls[2].sql, "DELETE FROM clientpulse_hubspot_tokens WHERE user_id = $1");
+  assert.deepEqual(calls[2].values, ["user-1"]);
+  assert.equal(calls[3].sql, "COMMIT");
+});
