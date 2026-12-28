@@ -18,7 +18,10 @@ function ActivityFeed() {
             className="flex flex-col gap-4 p-6 transition hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-4">
-              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-neutral-500" />
+              <span
+                aria-hidden="true"
+                className="mt-1 h-2 w-2 shrink-0 rounded-full bg-neutral-500"
+              />
 
               <div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -31,13 +34,13 @@ function ActivityFeed() {
                   </span>
                 </div>
 
-                <p className="mt-2 text-sm text-neutral-500">
+                <p className="mt-2 text-sm text-neutral-400">
                   {activity.description}
                 </p>
               </div>
             </div>
 
-            <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-neutral-700">
+            <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-neutral-400">
               {activity.time}
             </span>
           </div>
