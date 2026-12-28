@@ -104,3 +104,78 @@ test("OAuth state store cleans up expired rows using the indexed expiry column",
   assert.deepEqual(database.calls[0].values, [1900000000000]);
   await assert.rejects(store.deleteExpired(0), /positive safe integer/);
 });
+
+test("distributed refresh lock holds one PostgreSQL transaction through token read and rotation", async () => {
+  const calls = [];
+  let released = false;
+  const client = {
+    async query(sql, values = []) {
+      calls.push({ sql, values });
+      if (sql.includes("SELECT encrypted_tokens")) {
+        return { rows: [{
+          encrypted_tokens: "encrypted-current",
+          expires_at_ms: "1000",
+          scopes: "crm.objects.contacts.read",
+        }] };
+      }
+      return { rows: [] };
+    },
+    release() { released = true; },
+  };
+  const database = {
+    async query() { throw new Error("Pool-level queries must not be used inside the lock."); },
+    async connect() { return client; },
+  };
+  const store = createPostgresHubSpotTokenStore(database);
+  const result = await store.withRefreshLock("user-1", async ({ get, save }) => {
+    const current = await get("user-1");
+    assert.equal(current.encryptedTokens, "encrypted-current");
+    await save("user-1", {
+      encryptedTokens: "encrypted-rotated",
+      expiresAt: 2000,
+      scopes: current.scopes,
+    });
+    return "refreshed";
+  });
+
+  assert.equal(result, "refreshed");
+  assert.equal(calls[0].sql, "BEGIN");
+  assert.match(calls[1].sql, /pg_advisory_xact_lock\(hashtextextended\(\$1, 0\)\)/);
+  assert.deepEqual(calls[1].values, ["user-1"]);
+  assert.match(calls[2].sql, /SELECT encrypted_tokens/);
+  assert.match(calls[3].sql, /INSERT INTO clientpulse_hubspot_tokens/);
+  assert.equal(calls.at(-1).sql, "COMMIT");
+  assert.equal(released, true);
+});
+
+test("distributed refresh lock rolls back and releases its connection on failure", async () => {
+  const calls = [];
+  let released = false;
+  const client = {
+    async query(sql) { calls.push(sql); return { rows: [] }; },
+    release() { released = true; },
+  };
+  const store = createPostgresHubSpotTokenStore({
+    async query() { throw new Error("Unexpected pool query."); },
+    async connect() { return client; },
+  });
+
+  await assert.rejects(
+    store.withRefreshLock("user-1", async () => { throw new Error("refresh failed"); }),
+    /refresh failed/,
+  );
+  assert.deepEqual(calls, [
+    "BEGIN",
+    "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+    "ROLLBACK",
+  ]);
+  assert.equal(released, true);
+});
+
+test("distributed refresh locking requires a connection pool", async () => {
+  const store = createPostgresHubSpotTokenStore(fakeDatabase(() => ({ rows: [] })));
+  await assert.rejects(
+    store.withRefreshLock("user-1", async () => null),
+    /pool with connect\(\)/,
+  );
+});
