@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased] — Dashboard accessibility polish — 2026-12-28
+
+### Improved
+- Increased contrast for secondary labels in the activity feed, risk monitor, metric cards, and navbar.
+- Marked the activity feed's decorative status dot as hidden from assistive technology.
+- Retained the existing keyboard focus styles and customer health-score progress semantics.
+
+### Verification
+- Automated CI is running for these changes; manual browser, keyboard-only, and rendered-contrast QA remains outstanding.
+
+
 ## [Unreleased] — Frontend accessibility polish — 2026-12-28
 
 ### Improved
