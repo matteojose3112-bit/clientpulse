@@ -220,10 +220,9 @@ function App() {
 
             <div className="mt-10 max-w-4xl">
               <h2 className="text-3xl font-medium leading-tight tracking-[-0.035em] text-neutral-200 md:text-5xl lg:text-6xl">
-                Turn customer signals into{" "}
+                Review account health, identify risk, and{" "}
                 <span className="text-white">
-                  clear next steps, healthier accounts,
-                  and stronger retention.
+                  prioritize the right follow-up.
                 </span>
               </h2>
             </div>
@@ -231,19 +230,18 @@ function App() {
             <div className="mt-10 grid gap-8 border-t border-white/10 pt-8 lg:grid-cols-[1fr_auto] lg:items-end">
               <div>
                 <p className="max-w-2xl text-base leading-7 text-neutral-400 md:text-lg">
-                  A customer-success workspace
-                  to monitor account health, surface
-                  risk, coordinate follow-ups, and turn
-                  customer data into better-informed retention decisions.
+                  A customer-success portfolio demo for reviewing
+                  account health, spotting customers who may need
+                  attention, and prioritizing human follow-up decisions.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
                   <span>CRM</span>
                   <span>Health Scoring</span>
-                  <span>Automation</span>
-                  <span>APIs</span>
-                  <span>SQL</span>
-                  <span>Analytics</span>
+                  <span>Risk Review</span>
+                  <span>API Integration</span>
+                  <span>JavaScript</span>
+                  <span>PostgreSQL</span>
                 </div>
               </div>
 
@@ -280,7 +278,7 @@ function App() {
             </a>
 
             <span className="hidden sm:inline">
-              MVP / 2026
+              Illustrative data / Browser-local demo
             </span>
           </div>
         </div>
