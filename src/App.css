@@ -240,3 +240,15 @@ html {
   .pulse-button::before { display: none; }
   .pulse-cursor-dot, .pulse-cursor-ring, .pulse-magnetic, .pulse-magnetic-active { transition: none !important; }
 }
+
+
+/* Keep keyboard focus visible across the custom, cursor-minimal interface. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 4px;
+}
