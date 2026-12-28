@@ -5,9 +5,10 @@
 ### Improved
 - Exposed each customer health score bar as a labeled progress bar with minimum, maximum, current value, and a readable value description.
 - Improved contrast for secondary customer-card labels without changing the dashboard's visual direction.
+- Added consistent high-visibility keyboard focus outlines for links, buttons, form controls, and other focusable elements.
 
 ### Verification
-- Latest frontend change is committed to `main`; CI run [#219](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52383716505) is queued.
+- Accessibility implementation and documentation commits are on `main`; GitHub Actions runs [#219](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52383716505) and [#220](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52383766045) passed.
 - Manual browser, keyboard-only, and rendered-contrast checks remain outstanding.
 
 ## [Unreleased] — HubSpot lifecycle and concurrency hardening — 2026-12-28
