@@ -4,7 +4,7 @@ ClientPulse is a completed frontend MVP demonstrating a customer-success account
 
 ## Project Status
 
-**Frontend MVP complete · Server-side integration foundation implemented · Deployment handoff pending**
+**Frontend MVP complete · Server-side integration foundation implemented · Deployment handoff pending · Latest CI passed**
 
 The deployed product remains a frontend-only demonstration. The HubSpot server components are tested building blocks, not a deployed integration.
 
@@ -93,8 +93,7 @@ These ideas should only be revisited if there is a clear practical reason and a 
 
 - [x] Improve low-contrast secondary text across the activity feed, risk monitor, metric cards, and navbar; mark decorative activity indicators as hidden from assistive technology (2026-12-28).
 
-- [x] Add consistent high-visibility `:focus-visible` outlines for links, buttons, form controls, and other keyboard-focusable elements; improve the remaining customer-card secondary label contrast (2026-12-28).
-- [x] Expose customer health scores as labeled, value-aware progress bars for assistive technology and improve contrast on secondary customer-card labels (2026-12-28).
+- [x] Add consistent high-visibility `:focus-visible` outlines for links, buttons, and form controls; expose customer health scores as labeled, value-aware progress bars; improve customer-card secondary-label contrast (2026-12-28).
 - [x] Fail closed when the application authentication adapter is unavailable; add safe 503 responses and regression tests for OAuth and CRM read routes (2026-12-28).
 - [x] Map rejected/expired HubSpot refresh credentials to a safe reauthorization response without exposing provider details (2026-12-28).
 - [x] Verify the complete configured OAuth scope set is granted before persisting a connection (2026-12-28).
