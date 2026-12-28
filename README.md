@@ -137,6 +137,8 @@ Building practical software through hands-on learning, experimentation, and AI-a
 
 ## Historical maintenance notes
 
+- **2026-12-28:** Hardened the HubSpot integration lifecycle: authentication-adapter failures now fail closed, rejected refresh credentials return a safe reconnect response, required OAuth scopes are verified before token persistence, and PostgreSQL transaction-scoped per-user advisory locks serialize refresh, reconnect, and disconnect operations across backend instances. Regression tests cover these paths. The latest CI run on commit `b315476` passed lint, production build, tests, and the high-severity dependency audit. Production PostgreSQL concurrency and live HubSpot behavior remain unverified.
+
 - **2026-12-27:** Pinned server-side HubSpot CRM bearer-token requests to the official API origin after a security review; added regression coverage against alternate-origin overrides. GitHub Actions passed lint, production build, all 61 automated tests, and the high-severity dependency audit on commit `7963f56`.
 
 - **2026-11-03 / 2026-11-27:** Confirmed the deployed frontend MVP and moved the project into maintenance mode. Sample data remains illustrative and edits persist only in the current browser.
