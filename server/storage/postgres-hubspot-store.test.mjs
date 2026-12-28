@@ -198,3 +198,25 @@ test("token deletion shares the refresh lock so disconnect cannot be undone by a
   assert.deepEqual(calls[2].values, ["user-1"]);
   assert.equal(calls[3].sql, "COMMIT");
 });
+
+test("OAuth reconnect writes use the same per-user transaction lock as refreshes", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values = []) { calls.push({ sql, values }); return { rows: [] }; },
+    release() {},
+  };
+  const store = createPostgresHubSpotTokenStore({
+    async query() { throw new Error("Pool-level query should not be used."); },
+    async connect() { return client; },
+  });
+
+  await store.save("user-1", {
+    encryptedTokens: "encrypted-reconnected",
+    expiresAt: 3000,
+    scopes: "crm.objects.contacts.read",
+  });
+  assert.equal(calls[0].sql, "BEGIN");
+  assert.match(calls[1].sql, /pg_advisory_xact_lock/);
+  assert.match(calls[2].sql, /INSERT INTO clientpulse_hubspot_tokens/);
+  assert.equal(calls[3].sql, "COMMIT");
+});
