@@ -6,7 +6,7 @@ import { encryptSecret, decryptSecret } from "../security/token-vault.mjs";
 const KEY = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const initial = { accessToken: "old-access", refreshToken: "old-refresh", tokenType: "bearer", scope: "crm.objects.contacts.read" };
 
-function setup({ expiresAt = 2_000_000, refreshResponse } = {}) {
+function setup({ expiresAt = 2_000_000, refreshResponse, refreshErrorStatus } = {}) {
   const records = new Map([["user-1", {
     encryptedTokens: encryptSecret(JSON.stringify(initial), KEY),
     expiresAt,
@@ -20,6 +20,9 @@ function setup({ expiresAt = 2_000_000, refreshResponse } = {}) {
   const fetchImpl = async (url, options) => {
     requests.push({ url, options });
     if (String(url).includes("/oauth/v3/token")) {
+      if (refreshErrorStatus) {
+        return { ok: false, status: refreshErrorStatus, json: async () => ({ error: "invalid_grant", message: "private provider detail" }) };
+      }
       return { ok: true, json: async () => refreshResponse ?? {
         access_token: "new-access", refresh_token: "new-refresh",
         expires_in: 1800, token_type: "bearer", scope: initial.scope,
@@ -53,6 +56,15 @@ test("refreshes expired tokens server-side and stores only encrypted replacement
   const decrypted = JSON.parse(decryptSecret(stored.encryptedTokens, KEY));
   assert.equal(decrypted.accessToken, "new-access");
   assert.equal(decrypted.refreshToken, "new-refresh");
+});
+
+test("classifies rejected refresh credentials as requiring reauthorization", async () => {
+  const { service, requests } = setup({ expiresAt: 900_000, refreshErrorStatus: 401 });
+  await assert.rejects(
+    service.listContacts("user-1"),
+    (error) => error.code === "HUBSPOT_REAUTH_REQUIRED" && !error.message.includes("private provider detail"),
+  );
+  assert.equal(requests.filter((request) => String(request.url).includes("/oauth/v3/token")).length, 1);
 });
 
 test("does not disclose tokens for an unconnected user", async () => {
