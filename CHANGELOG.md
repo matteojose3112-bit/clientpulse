@@ -8,7 +8,8 @@
 - Retained the existing keyboard focus styles and customer health-score progress semantics.
 
 ### Verification
-- Automated CI is running for these changes; manual browser, keyboard-only, and rendered-contrast QA remains outstanding.
+- GitHub Actions CI run [#233](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52384433194) passed on main after these accessibility changes.
+- Manual browser, keyboard-only, and rendered-contrast QA remains outstanding.
 
 
 ## [Unreleased] — Frontend accessibility polish — 2026-12-28
