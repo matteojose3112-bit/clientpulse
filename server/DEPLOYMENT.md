@@ -31,7 +31,7 @@ The encryption key must be stored separately from the database. Never expose sec
 
 - [ ] Apply `server/storage/schema.sql` through the host application's migration process.
 - [ ] Verify database TLS, private network access, least-privilege database credentials, backups, and restore procedures.
-- [ ] Confirm the host provides a `query(sql, values)` interface compatible with the adapters.
+- [ ] Confirm the PostgreSQL pool provides both `query(sql, values)` and `connect()` methods compatible with node-postgres; the refresh lock requires a dedicated checked-out connection.
 - [ ] Verify OAuth state rows and encrypted token envelopes persist across process restarts.
 - [ ] Confirm plaintext OAuth tokens are never stored.
 
@@ -74,7 +74,8 @@ Do not treat HubSpot lifecycle stage as a ClientPulse health score. Keep externa
 - [ ] Add shared rate limiting for authenticated users and OAuth endpoints.
 - [ ] Add structured logs, error monitoring, and alerts without logging credentials or tokens.
 - [ ] Schedule `integration.maintenance.cleanupExpiredOAuthStates()` and monitor failures.
-- [ ] Keep the backend to one instance until distributed refresh-token coordination is implemented, or add a distributed lock/database compare-and-swap strategy before scaling horizontally.
+- [ ] Verify transaction-scoped PostgreSQL advisory locks serialize refreshes for the same user across multiple backend instances. The token store holds a pool connection during the bounded HubSpot refresh request; size the pool and configure transaction/statement timeouts accordingly.
+- [ ] Load-test concurrent refreshes and confirm the rotated refresh token is persisted once and reused by waiting instances.
 - [ ] Define backup, restore, key rotation, incident response, and credential revocation procedures.
 
 The built-in outbound HubSpot timeout protects against indefinitely stalled provider calls. It does not replace inbound request limits, shared rate limiting, or operational monitoring.
