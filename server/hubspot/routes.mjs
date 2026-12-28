@@ -72,16 +72,24 @@ export function createHubSpotOAuthHandlers({
   }
 
   async function getUser(request) {
-    const identity = await authenticate(request);
-    if (!identity || typeof identity.userId !== "string" || identity.userId.trim() === "") return null;
-    return identity.userId;
+    let identity;
+    try {
+      identity = await authenticate(request);
+    } catch {
+      return { response: json({ error: "Authentication is temporarily unavailable." }, 503) };
+    }
+    if (!identity || typeof identity.userId !== "string" || identity.userId.trim() === "") {
+      return { response: json({ error: "Authentication required." }, 401) };
+    }
+    return { userId: identity.userId };
   }
 
   return Object.freeze({
     async connect(request) {
       if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
-      const userId = await getUser(request);
-      if (!userId) return json({ error: "Authentication required." }, 401);
+      const auth = await getUser(request);
+      if (auth.response) return auth.response;
+      const userId = auth.userId;
 
       const state = randomBytes(32).toString("base64url");
       const digest = createHash("sha256").update(state).digest("hex");
@@ -99,8 +107,9 @@ export function createHubSpotOAuthHandlers({
       if (requestUrl.origin !== callbackUrl.origin || requestUrl.pathname !== callbackUrl.pathname) {
         return json({ error: "Invalid callback URL." }, 400);
       }
-      const userId = await getUser(request);
-      if (!userId) return json({ error: "Authentication required." }, 401);
+      const auth = await getUser(request);
+      if (auth.response) return auth.response;
+      const userId = auth.userId;
 
       const url = requestUrl;
       const state = url.searchParams.get("state");
@@ -146,9 +155,9 @@ export function createHubSpotOAuthHandlers({
     async disconnect(request) {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
       if (request.headers.get("Origin") !== appOrigin) return json({ error: "Invalid request origin." }, 403);
-      const userId = await getUser(request);
-      if (!userId) return json({ error: "Authentication required." }, 401);
-      await tokenStore.delete(userId);
+      const auth = await getUser(request);
+      if (auth.response) return auth.response;
+      await tokenStore.delete(auth.userId);
       return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
     },
   });
