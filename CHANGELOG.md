@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased] — HubSpot lifecycle and concurrency hardening — 2026-12-28
+
+### Security and reliability
+- Fail closed with sanitized responses when the application authentication adapter throws; avoid performing OAuth or CRM operations when authentication is unavailable.
+- Require all configured OAuth scopes to be present in HubSpot's token response before persisting a connection.
+- Classify rejected refresh credentials as requiring reauthorization and return a safe reconnect response without exposing provider details.
+- Coordinate refresh-token rotation across backend instances with PostgreSQL transaction-scoped per-user advisory locks.
+- Serialize reconnect writes and disconnect deletes with the same per-user lock so an in-flight refresh cannot overwrite a reconnect or recreate a disconnected token.
+- Add regression coverage for authentication failures, scope validation, refresh rejection, concurrent service instances, lock rollback/release, reconnect, and disconnect.
+
+### Verification
+- GitHub Actions run [#210](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52382066975) passed lint, production build, automated tests, and the high-severity dependency audit on commit `b3154768a571758b40b614f52802027e0728b42f`.
+- Automated tests use isolated adapters; production PostgreSQL concurrency and live HubSpot account behavior remain deployment-time verification tasks.
+
 ## [Unreleased] — HubSpot API origin hardening — 2026-12-27
 
 ### Security
