@@ -67,9 +67,9 @@ export function createHubSpotReadService({
     }
 
     if (refreshes.has(userId)) return refreshes.get(userId);
-    const pending = (async () => {
-      // Re-read after acquiring the local lock in case another request refreshed it.
-      const latest = await tokenStore.get(userId);
+    const refresh = async ({ get, save }) => {
+      // Re-read after acquiring the shared lock in case another instance refreshed it.
+      const latest = await get(userId);
       if (!latest) {
         const error = new Error("HubSpot is not connected for this user.");
         error.code = "HUBSPOT_NOT_CONNECTED";
@@ -125,8 +125,15 @@ export function createHubSpotReadService({
         expiresAt: now() + refreshed.expiresIn * 1000,
         scopes: refreshed.scope ?? latest.scopes ?? null,
       };
-      await tokenStore.save(userId, nextRecord);
+      await save(userId, nextRecord);
       return { tokens: nextTokens, record: nextRecord };
+    };
+    const pending = (async () => {
+      if (typeof tokenStore.withRefreshLock === "function") {
+        return tokenStore.withRefreshLock(userId, refresh);
+      }
+      // Backwards-compatible fallback for simple development/test stores.
+      return refresh({ get: tokenStore.get.bind(tokenStore), save: tokenStore.save.bind(tokenStore) });
     })();
     refreshes.set(userId, pending);
     try {
