@@ -73,3 +73,28 @@ test("status endpoint returns connection metadata without credentials", async ()
   assert.equal(body.connected, true);
   assert.equal(JSON.stringify(body).includes("accessToken"), false);
 });
+
+test("authentication adapter failures return a safe 503 and never call the read service", async () => {
+  const { readService } = (() => {
+    const calls = [];
+    const readService = {
+      async listContacts(...args) { calls.push(args); return { results: [], paging: null }; },
+      async listCompanies() { calls.push("companies"); return { results: [], paging: null }; },
+      async listDeals() { calls.push("deals"); return { results: [], paging: null }; },
+      async connectionStatus() { calls.push("status"); return { connected: false }; },
+    };
+    return { readService, calls };
+  })();
+  const handlers = createHubSpotReadHandlers({
+    authenticate: async () => { throw new Error("database credentials or private adapter detail"); },
+    readService,
+  });
+
+  const contacts = await handlers.contacts(new Request("https://api.example.test/contacts"));
+  assert.equal(contacts.status, 503);
+  assert.deepEqual(await contacts.json(), { error: "Authentication is temporarily unavailable." });
+
+  const status = await handlers.status(new Request("https://api.example.test/status"));
+  assert.equal(status.status, 503);
+  assert.deepEqual(await status.json(), { error: "Authentication is temporarily unavailable." });
+});
