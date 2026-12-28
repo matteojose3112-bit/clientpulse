@@ -22,6 +22,12 @@ function requiredString(value, name) {
   return value.trim();
 }
 
+function hasRequiredScopes(grantedScopes, requestedScopes) {
+  if (typeof grantedScopes !== "string" || grantedScopes.trim() === "") return false;
+  const granted = new Set(grantedScopes.trim().split(/\\s+/));
+  return requestedScopes.trim().split(/\\s+/).every((scope) => granted.has(scope));
+}
+
 /**
  * Framework-neutral OAuth route handlers.
  *
@@ -134,6 +140,11 @@ export function createHubSpotOAuthHandlers({
         const tokens = await exchangeHubSpotAuthorizationCode({
           code, clientId, clientSecret, redirectUri, fetchImpl, requestTimeoutMs,
         });
+        // Never mark a connection successful when HubSpot did not grant every
+        // scope required by this integration.
+        if (!hasRequiredScopes(tokens.scope, scopes)) {
+          return safeRedirect(failureRedirect, "error");
+        }
         const encryptedTokens = encryptSecret(JSON.stringify({
           accessToken: tokens.accessToken,
           refreshToken: tokens.refreshToken,
