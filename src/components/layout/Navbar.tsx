@@ -99,7 +99,7 @@ function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="hidden text-[10px] uppercase tracking-[0.16em] text-neutral-600 sm:block">
+          <span className="hidden text-[10px] uppercase tracking-[0.16em] text-neutral-400 sm:block">
             CUSTOMER SUCCESS / MVP
           </span>
 
