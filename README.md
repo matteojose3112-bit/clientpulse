@@ -148,6 +148,14 @@ Building practical software through hands-on learning, experimentation, and AI-a
 
 The repository includes a separate server-side HubSpot integration foundation: OAuth handlers, encrypted token handling, PostgreSQL-compatible storage adapters, a schema, and automated tests. The composed OAuth-to-read-to-disconnect flow is covered with isolated fake adapters; this verifies internal wiring, not connectivity to a real HubSpot developer account. These components are not deployed and do not change the GitHub Pages demo. A production integration still requires a real application authentication provider, a configured PostgreSQL database, HTTPS backend hosting, HubSpot app credentials and redirect registration, and production deployment/configuration. See [server documentation](server/README.md). No live credentials or paid infrastructure are included in the repository.
 
+## HubSpot OAuth and token-lifecycle hardening — 2026-12-28
+
+- OAuth callbacks now fail closed unless HubSpot confirms every configured required scope; partial or missing scope grants are not persisted as a successful connection.
+- Added regression tests for missing and partial scope grants.
+- PostgreSQL token operations now serialize refresh rotation, OAuth reconnect writes, and disconnect deletes with per-user transaction-scoped advisory locks. Automated tests cover independent service instances and token lifecycle races.
+- Latest main-branch CI: [run 210](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52382066975) passed on commit `b3154768a571758b40b614f52802027e0728b42f`. The subsequent scope-enforcement changes are awaiting their own CI run.
+- These changes strengthen the server foundation but do not represent a live HubSpot connection or production PostgreSQL validation.
+
 ## HubSpot request hardening — 2026-12-23
 
 - Added abortable timeouts to outbound HubSpot CRM requests, OAuth authorization-code exchange, and access-token refresh.
