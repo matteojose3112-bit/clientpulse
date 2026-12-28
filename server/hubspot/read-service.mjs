@@ -6,9 +6,9 @@ import { refreshHubSpotAccessToken } from "./oauth.mjs";
  * Server-side, per-user, read-only HubSpot service.
  *
  * tokenStore must expose get(userId) and save(userId, encryptedRecord).
- * A process-local refresh lock prevents duplicate refreshes in one instance.
- * Multi-instance deployments should add a distributed per-user refresh lock or
- * compare-and-swap token versioning in their storage adapter.
+ * An optional withRefreshLock(userId, operation) coordinates rotation across
+ * instances. The PostgreSQL adapter uses a transaction-scoped advisory lock;
+ * simple development stores retain process-local locking.
  */
 export function createHubSpotReadService({
   tokenStore,
