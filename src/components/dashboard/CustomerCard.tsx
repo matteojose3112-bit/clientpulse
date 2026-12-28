@@ -26,7 +26,7 @@ function CustomerCard({
             {customer.company}
           </h3>
 
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-neutral-400">
             {customer.name}
           </p>
         </div>
@@ -40,7 +40,7 @@ function CustomerCard({
 
       <div className="mt-8">
         <div className="flex items-end justify-between">
-          <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-600">
+          <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
             Health score
           </span>
 
@@ -49,8 +49,17 @@ function CustomerCard({
           </span>
         </div>
 
-        <div className="mt-3 h-1 overflow-hidden bg-white/10">
+        <div
+          role="progressbar"
+          aria-label={`${customer.company} health score`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={customer.healthScore}
+          aria-valuetext={`${customer.healthScore} out of 100`}
+          className="mt-3 h-1 overflow-hidden bg-white/10"
+        >
           <div
+            aria-hidden="true"
             className="h-full bg-white transition-all duration-500"
             style={{ width: `${customer.healthScore}%` }}
           />
@@ -59,7 +68,7 @@ function CustomerCard({
 
       <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-xs text-neutral-600">
+          <span className="text-xs text-neutral-400">
             Last contact
           </span>
 
@@ -82,7 +91,7 @@ function CustomerCard({
       <div className="mt-6 border-t border-white/10 pt-5">
         <label
           htmlFor={`health-${customer.id}`}
-          className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-600"
+          className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400"
         >
           Update health
         </label>
