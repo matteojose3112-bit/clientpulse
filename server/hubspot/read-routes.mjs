@@ -61,7 +61,10 @@ export function createHubSpotReadHandlers({ authenticate, readService } = {}) {
       if (error?.code === "HUBSPOT_NOT_CONNECTED") {
         return json({ error: "HubSpot is not connected." }, 404);
       }
-      if (error?.code === "HUBSPOT_CONNECTION_INVALID") {
+      if (
+        error?.code === "HUBSPOT_CONNECTION_INVALID" ||
+        error?.code === "HUBSPOT_REAUTH_REQUIRED"
+      ) {
         return json({ error: "The HubSpot connection needs to be reconnected." }, 409);
       }
       return json({ error: "HubSpot data is temporarily unavailable." }, 502);
