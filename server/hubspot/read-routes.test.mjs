@@ -66,6 +66,17 @@ test("read endpoints map connection and provider errors to safe messages", async
   assert.equal((await failedResponse.json()).error, "HubSpot data is temporarily unavailable.");
 });
 
+test("maps rejected HubSpot refresh credentials to a safe reconnect response", async () => {
+  const failed = setup({
+    error: Object.assign(new Error("private provider detail"), { code: "HUBSPOT_REAUTH_REQUIRED" }),
+  });
+  const response = await failed.handlers.contacts(new Request("https://api.example.test/contacts"));
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), {
+    error: "The HubSpot connection needs to be reconnected.",
+  });
+});
+
 test("status endpoint returns connection metadata without credentials", async () => {
   const { handlers } = setup();
   const response = await handlers.status(new Request("https://api.example.test/status"));
