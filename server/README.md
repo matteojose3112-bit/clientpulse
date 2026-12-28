@@ -51,9 +51,14 @@ configuration.
 
 ## PostgreSQL adapter setup
 
-The adapters accept any database client with a `query(sql, values)` method
-compatible with node-postgres. The application is responsible for constructing
-a TLS-secured connection pool, loading secrets from the hosting environment,
+The adapters accept a node-postgres-compatible TLS-secured connection pool
+with both `query(sql, values)` and `connect()` methods. The token store uses a
+dedicated connection and transaction-scoped advisory lock while a refresh is
+exchanged and persisted, so independent backend instances serialize refreshes
+for the same user. Keep the HubSpot request timeout bounded (15 seconds by
+default) because the database connection remains checked out during that
+exchange. The application is responsible for constructing the pool, loading
+secrets from the hosting environment,
 and applying `storage/schema.sql`. No database driver or provider has been
 selected or added.
 
@@ -94,9 +99,12 @@ Still required:
 - CSRF and origin checks on all state-changing endpoints (the disconnect
   handler already enforces the configured application Origin).
 - Per-user HubSpot connection ownership and safe disconnect.
-- Distributed refresh-token rotation coordination for multi-instance hosting.
-  The current helper serializes refreshes only within one Node process; use a
-  distributed lock or database compare-and-swap before scaling horizontally.
+- Validate PostgreSQL advisory-lock behavior, pool sizing, transaction timeouts,
+  and refresh-token rotation under concurrent load in the chosen hosting
+  environment. The PostgreSQL adapter now serializes refreshes per user across
+  backend instances; custom token stores must implement the optional
+  `withRefreshLock(userId, operation)` contract to provide equivalent
+  cross-instance coordination.
 - Shared/distributed rate limiting and operational monitoring. Outbound HubSpot
   CRM and OAuth requests now use abortable timeouts (15 seconds by default,
   configurable from 1 to 60 seconds); host-level inbound request limits and
