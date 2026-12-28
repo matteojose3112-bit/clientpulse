@@ -33,16 +33,29 @@ export function createHubSpotReadHandlers({ authenticate, readService } = {}) {
     if (typeof readService?.[method] !== "function") throw new TypeError("A complete HubSpot read service is required.");
   }
 
+  async function getIdentity(request) {
+    let identity;
+    try {
+      identity = await authenticate(request);
+    } catch {
+      // Authentication infrastructure failures must fail closed without
+      // exposing adapter/database details to the caller.
+      return { response: json({ error: "Authentication is temporarily unavailable." }, 503) };
+    }
+    if (!identity || typeof identity.userId !== "string" || identity.userId.trim() === "") {
+      return { response: json({ error: "Authentication required." }, 401) };
+    }
+    return { identity };
+  }
+
   async function handle(request, method) {
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
-    const identity = await authenticate(request);
-    if (!identity || typeof identity.userId !== "string" || identity.userId.trim() === "") {
-      return json({ error: "Authentication required." }, 401);
-    }
+    const auth = await getIdentity(request);
+    if (auth.response) return auth.response;
     const parsed = parseOptions(new URL(request.url));
     if (parsed.error) return json({ error: parsed.error }, 400);
     try {
-      const page = await readService[method](identity.userId, parsed.options);
+      const page = await readService[method](auth.identity.userId, parsed.options);
       return json({ results: page.results, paging: page.paging ?? null });
     } catch (error) {
       if (error?.code === "HUBSPOT_NOT_CONNECTED") {
@@ -61,12 +74,10 @@ export function createHubSpotReadHandlers({ authenticate, readService } = {}) {
     deals: (request) => handle(request, "listDeals"),
     async status(request) {
       if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
-      const identity = await authenticate(request);
-      if (!identity || typeof identity.userId !== "string" || identity.userId.trim() === "") {
-        return json({ error: "Authentication required." }, 401);
-      }
+      const auth = await getIdentity(request);
+      if (auth.response) return auth.response;
       try {
-        return json(await readService.connectionStatus(identity.userId));
+        return json(await readService.connectionStatus(auth.identity.userId));
       } catch {
         return json({ error: "HubSpot connection status is unavailable." }, 502);
       }
