@@ -95,13 +95,25 @@ export function createHubSpotReadService({
         error.code = "HUBSPOT_CONNECTION_INVALID";
         throw error;
       }
-      const refreshed = await refreshHubSpotAccessToken({
-        refreshToken: current.refreshToken,
-        clientId,
-        clientSecret,
-        fetchImpl,
-        requestTimeoutMs,
-      });
+      let refreshed;
+      try {
+        refreshed = await refreshHubSpotAccessToken({
+          refreshToken: current.refreshToken,
+          clientId,
+          clientSecret,
+          fetchImpl,
+          requestTimeoutMs,
+        });
+      } catch (cause) {
+        // HubSpot uses invalid_grant for revoked/expired refresh credentials.
+        // Surface a stable internal code; route handlers provide the safe message.
+        if (cause?.status === 400 || cause?.status === 401) {
+          const error = new Error("The HubSpot connection must be reauthorized.");
+          error.code = "HUBSPOT_REAUTH_REQUIRED";
+          throw error;
+        }
+        throw cause;
+      }
       const nextTokens = {
         accessToken: refreshed.accessToken,
         refreshToken: refreshed.refreshToken,
