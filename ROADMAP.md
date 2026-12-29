@@ -4,7 +4,7 @@ ClientPulse is a completed frontend MVP demonstrating a customer-success account
 
 ## Project Status
 
-**Frontend MVP complete · Server-side integration foundation implemented · Deployment handoff pending · Latest CI passed**
+**Frontend MVP complete · Server-side integration foundation implemented · Manual frontend QA pending · HubSpot production handoff not configured**
 
 The deployed product remains a frontend-only demonstration. The HubSpot server components are tested building blocks, not a deployed integration.
 
@@ -106,7 +106,7 @@ These ideas should only be revisited if there is a clear practical reason and a 
 
 ClientPulse should remain stable and accurately represented as a frontend demonstration. Maintenance may include fixing reproducible defects, keeping dependencies and CI healthy, correcting documentation or deployment issues, and addressing clear accessibility or responsive-layout defects.
 
-Manual browser checks across mobile, tablet, and desktop; keyboard-only interaction; and rendered contrast review should be performed before making stronger accessibility or cross-device claims. They are not recorded as completed by this documentation update.
+Manual browser checks across mobile, tablet, and desktop; keyboard-only interaction; and rendered contrast review remain an open validation gate. Use the [frontend manual QA checklist](docs/MANUAL_QA.md) and record results before making stronger accessibility or cross-device claims. Automated CI does not complete this gate.
 
 ## Guiding Principle
 
@@ -115,6 +115,12 @@ Manual browser checks across mobile, tablet, and desktop; keyboard-only interact
 The frontend milestone is complete. The server foundation is implemented and tested, but production activation is a separate handoff requiring deliberate infrastructure and security decisions.
 
 Review date: 2026-12-28
+
+## Frontend manual QA gate — 2026-12-28
+
+- [ ] Complete the documented browser, interaction, persistence, keyboard, assistive-technology, contrast, and responsive checks in [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
+- [ ] Record browser/version, viewport sizes, results, and reproducible failures.
+- [ ] Keep this gate open until a human completes and records the checks; CI success alone is not manual QA evidence.
 
 ## Historical maintenance record
 
