@@ -136,6 +136,13 @@ The project follows:
 
 Building practical software through hands-on learning, experimentation, and AI-assisted development.
 
+## Current verification — 2026-12-29
+
+- Current `main` commit `1366899e38d073a72accc8e52a9992e468f60afe` passed CI and dependency-security run [#240](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52424731385).
+- The browser-local frontend remains a deployed illustrative demo. The separate HubSpot OAuth/API foundation is tested with isolated adapters but is not deployed or connected to the public frontend.
+- The [manual frontend QA checklist](docs/MANUAL_QA.md) is prepared; browser, keyboard-only, rendered-contrast, and responsive manual verification remains open.
+- No live HubSpot account, production database, secrets, or customer records were accessed or changed.
+
 ## Historical maintenance notes
 
 - **2026-12-28:** Improved frontend accessibility with labeled health-score progress bars, stronger contrast across customer cards, activity, risk summaries, metric cards, and navbar metadata, visible keyboard focus outlines, and hidden decorative activity indicators. Latest main-branch CI run [#233](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52384433194) passed; manual browser, keyboard-only, and rendered-contrast QA remains outstanding.
