@@ -131,3 +131,13 @@ Review date: 2026-12-28
 - **2026-12-20:** Reviewed dependency automation and confirmed the need to keep dependency changes explicit and CI permissions read-only.
 - **2026-12-21:** A CI run failed at the high-severity dependency audit before lint, build, and tests. The audit gate was retained; reviewed dependency updates subsequently remediated the reported advisories.
 - **2026-12-23:** Added and tested the separate HubSpot server foundation, request timeouts, PostgreSQL OAuth-state maintenance, and documentation for production handoff. Latest recorded main-branch CI passed lint, build, automated tests, and dependency audit.
+
+
+## Maintenance review — 2026-12-29
+
+- [x] Verify current `main` commit `1366899e38d073a72accc8e52a9992e468f60afe` passed CI and dependency security run [#240](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52424731385).
+- [x] Prepare and link `docs/MANUAL_QA.md` for the browser-local frontend.
+- [ ] Complete the documented browser, keyboard-only, rendered-contrast, and responsive QA pass.
+- [ ] Complete real HubSpot developer-account, production PostgreSQL/session, and deployment validation before any live CRM integration claim.
+
+The passing CI run validates repository checks only. The public frontend remains browser-local, and the HubSpot backend foundation remains undeployed.
