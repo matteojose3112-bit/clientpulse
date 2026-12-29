@@ -1,3 +1,12 @@
+## [Unreleased] — Frontend manual QA preparation — 2026-12-28
+
+### Documentation
+- Added `docs/MANUAL_QA.md` covering the browser-local MVP's core interactions, local persistence, keyboard and assistive-technology checks, visual accessibility, responsive layouts, and browser runtime.
+- Linked the checklist from the README and made manual verification an explicit roadmap gate.
+
+### Verification
+- The checklist is a test plan, not evidence that manual QA has passed. No live HubSpot integration, production database, or hosted backend was accessed.
+
 # Changelog
 
 ## [Unreleased] — Dashboard accessibility polish — 2026-12-28
