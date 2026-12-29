@@ -123,6 +123,7 @@ The project follows:
 ## Project Documentation
 
 - [Business case study](docs/CASE_STUDY.md)
+- [Frontend manual QA checklist](docs/MANUAL_QA.md) — human verification plan; not a record of completed QA.
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [HubSpot server documentation](server/README.md)
