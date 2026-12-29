@@ -1,3 +1,10 @@
+## 2026-12-29 — Repository verification and manual QA preparation
+
+- Verified current `main` commit `1366899e38d073a72accc8e52a9992e468f60afe` passed CI and dependency-security run [#240](https://github.com/matteojose3112-bit/clientpulse/actions/runs/52424731385).
+- Added/linked the frontend manual QA checklist and recorded that human browser/accessibility verification remains outstanding.
+- Reaffirmed that the HubSpot OAuth/API foundation is not deployed or connected to the public browser-local demo.
+- No live HubSpot account, production database, secrets, or customer records were accessed or changed.
+
 ## [Unreleased] — Frontend manual QA preparation — 2026-12-28
 
 ### Documentation
